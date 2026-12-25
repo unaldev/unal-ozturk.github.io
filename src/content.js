@@ -18,7 +18,7 @@ export const site = {
   email: '', //    e.g. 'you@example.com'
   linkedin: '', // e.g. 'https://www.linkedin.com/in/your-name'
   github: 'https://github.com/unal-ozturk',
-  instagram: 'https://www.instagram.com/unalzturk/',
+  instagram: 'https://www.instagram.com/unalozturk.11/',
 }
 
 export const nav = [
@@ -54,7 +54,7 @@ export const work = {
     {
       title: 'FlowHub CRM',
       tags: 'React, Redux Toolkit, ApexCharts',
-      text: 'Beş kişilik bir ekiple geliştirdiğimiz, rol bazlı bir CRM. Ben Admin tarafında çalıştım: şirket hesapları, abonelik raporları, müşteriler ve yönetim ekranları.',
+      text: 'Beş kişilik bir ekiple geliştirdiğimiz, rol bazlı bir CRM. Ben Admin panelinde çalıştım; şirket hesapları, abonelikler ve müşteriler buradan yönetiliyor.',
       image: flowhub,
       imagePosition: 'left top',
       color: 'butter',
