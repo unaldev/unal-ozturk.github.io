@@ -79,6 +79,8 @@ export const CurlyArrow = ({ className }) => (
   </svg>
 )
 
+const RING = 254.5 // length of the text around the badge
+
 export function RoundBadge({ text, href, color = '#e1f2ff', className = '', ...rest }) {
   const id = useId()
   return (
@@ -86,8 +88,9 @@ export function RoundBadge({ text, href, color = '#e1f2ff', className = '', ...r
       <span className="relative block size-full rounded-full border-[1.5px] border-ink" style={{ background: color }}>
         {/* The ring of text is its own layer, so turning it costs nothing while scrolling. */}
         <svg viewBox="0 0 128 128" className="spin absolute inset-[-1.5px] size-[128px]" aria-hidden="true">
-          <path id={id} d="M18 64a46 46 0 1 1 92 0a46 46 0 1 1-92 0" fill="none" />
-          <text fontSize="12.500" fontWeight="600" fill="#1c1c1c"><textPath href={`#${id}`} textLength="284">{text}</textPath></text>
+          <path id={id} d="M23 64a41 41 0 1 1 82 0a41 41 0 1 1-82 0" fill="none" />
+          {/* The no-break space keeps the gap where the end of the text meets its start. */}
+          <text fontSize="11.500" fontWeight="600" fill="#1c1c1c"><textPath href={`#${id}`} textLength={RING}>{text.trim()}{'\u00a0'}</textPath></text>
         </svg>
         <svg viewBox="0 0 128 128" className="absolute inset-[-1.5px] size-[128px]" aria-hidden="true">
           <g fill="#fff" stroke="#1c1c1c" strokeWidth="1.600" strokeLinejoin="round"><rect x="50" y="54" width="28" height="20" rx="3" /><path d="m51 56 13 10 13-10" fill="none" /></g>
