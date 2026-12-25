@@ -1,5 +1,3 @@
-import { useId } from 'react'
-
 // Small line drawings, made for this site.
 const line = { fill: 'none', stroke: '#1c1c1c', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' }
 const Svg = ({ size = 48, box = '0 0 48 48', className, children }) => (
@@ -79,18 +77,33 @@ export const CurlyArrow = ({ className }) => (
   </svg>
 )
 
-const RING = 254.5 // length of the text around the badge
+// How wide each letter is next to an average capital. Letters not listed count as 1.
+const WIDTHS = { I: 0.45, İ: 0.45, L: 0.85, E: 0.9, Y: 0.95, O: 1.15, M: 1.3, '–': 0.85, ' ': 0.4 }
+const GAP = 0.3 // space between two letters, in the same unit
+
+/** Spreads the letters evenly around a full circle and gives each one its angle in degrees. */
+function ringLetters(text) {
+  const letters = [...`${text.trim()} `]
+  const widths = letters.map((l) => (WIDTHS[l] ?? 1) + GAP)
+  const degrees = 360 / widths.reduce((sum, w) => sum + w, 0)
+  let passed = 0
+  return letters.map((letter, i) => {
+    const angle = (passed + widths[i] / 2) * degrees
+    passed += widths[i]
+    return { letter, angle }
+  })
+}
 
 export function RoundBadge({ text, href, color = '#e1f2ff', className = '', ...rest }) {
-  const id = useId()
   return (
     <a href={href} className={`block size-[128px] ${className}`} {...rest}>
       <span className="relative block size-full rounded-full border-[1.5px] border-ink" style={{ background: color }}>
         {/* The ring of text is its own layer, so turning it costs nothing while scrolling. */}
         <svg viewBox="0 0 128 128" className="spin absolute inset-[-1.5px] size-[128px]" aria-hidden="true">
-          <path id={id} d="M23 64a41 41 0 1 1 82 0a41 41 0 1 1-82 0" fill="none" />
-          {/* The no-break space keeps the gap where the end of the text meets its start. */}
-          <text fontSize="11.500" fontWeight="600" fill="#1c1c1c"><textPath href={`#${id}`} textLength={RING}>{text.trim()}{'\u00a0'}</textPath></text>
+          {/* Each letter is placed by itself: Firefox cannot stretch text along a path. */}
+          <g fontSize="11.500" fontWeight="600" fill="#1c1c1c" textAnchor="middle">
+            {ringLetters(text).map(({ letter, angle }, i) => <text key={i} x="64" y="23" transform={`rotate(${angle} 64 64)`}>{letter}</text>)}
+          </g>
         </svg>
         <svg viewBox="0 0 128 128" className="absolute inset-[-1.5px] size-[128px]" aria-hidden="true">
           <g fill="#fff" stroke="#1c1c1c" strokeWidth="1.600" strokeLinejoin="round"><rect x="50" y="54" width="28" height="20" rx="3" /><path d="m51 56 13 10 13-10" fill="none" /></g>
