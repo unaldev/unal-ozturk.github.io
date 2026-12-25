@@ -56,6 +56,13 @@ section[id], footer[id] { scroll-margin-top: 0; }
 :is(a, button):hover > .roll > span:first-child { transform: translateY(-100%); }
 :is(a, button):hover > .roll > span + span { transform: none; }
 
+/* Pills tilt on hover. The list item itself stays still, so the pill does not flicker at its edges. */
+.tilt > * { transition: transform .25s linear; }
+@media (hover: hover) {
+  .tilt:hover > * { transform: rotate(-5deg); }
+  .tilt:nth-child(even):hover > * { transform: rotate(5deg); }
+}
+
 .deepen { transition: filter .3s; }
 .deepen:hover { filter: saturate(1.35) brightness(.985); }
 
@@ -75,4 +82,5 @@ section[id], footer[id] { scroll-margin-top: 0; }
   html { scroll-behavior: auto; }
   .spin, .float { animation: none; }
   .roll > span, .stack-tile { transition: none; }
+  .tilt:hover > * { transform: none !important; }
 }

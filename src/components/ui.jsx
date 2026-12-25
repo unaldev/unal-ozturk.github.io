@@ -1,4 +1,5 @@
 import { motion } from 'motion/react'
+import { useMedia } from './useMedia.js'
 
 export const bg = {
   lilac: 'bg-lilac', sky: 'bg-sky', pink: 'bg-pink', mint: 'bg-mint', peach: 'bg-peach', butter: 'bg-butter', lime: 'bg-lime',
@@ -26,6 +27,28 @@ export function Reveal({ children, delay = 0, y = 28, className, ...rest }) {
       {children}
     </motion.div>
   )
+}
+
+/** One pill in a row of pills: each grows in just after the one before, then tilts on hover (left, right, left…). */
+export function Pill({ index, className, children }) {
+  const delay = usePillDelay(index)
+  return (
+    <motion.li
+      className="tilt"
+      initial={{ opacity: 0, scale: 0.95 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.25 }}
+      transition={{ type: 'spring', stiffness: 64, damping: 13.8, delay }}
+    >
+      <div className={`flex items-center rounded-full border-[1.5px] border-ink bg-white ${className}`}>{children}</div>
+    </motion.li>
+  )
+}
+
+/** Seconds a pill waits for the ones before it. On phones they come into view a few at a time, so the wait starts over every three. */
+export function usePillDelay(index) {
+  const row = useMedia('(min-width: 700px)')
+  return (row ? index : index % 3) * 0.15
 }
 
 export function RollText({ children }) {

@@ -6,6 +6,14 @@ const Svg = ({ size = 48, box = '0 0 48 48', className, children }) => (
   <svg width={size} viewBox={box} className={className} aria-hidden="true" {...line}>{children}</svg>
 )
 
+/** The greeting's exclamation mark: a leaning stem over an upright dot, sized to the letters beside it. */
+export const Bang = () => (
+  <>
+    <svg viewBox="0 0 180 694" fill="currentColor" aria-hidden="true" className="ml-[0.09em] inline-block h-[0.694em] w-[0.18em] align-baseline"><path d="M71 0h109l-74 507H12ZM0 583h126v111H0Z" /></svg>
+    <span className="sr-only">!</span>
+  </>
+)
+
 export const Spark = ({ size = 22, color = '#ffe5a3', className }) => (
   <Svg size={size} box="0 0 24 24" className={className}>
     <path d="M12 2c1 6 3.800 9 10 10-6.200 1-9 4-10 10-1-6-3.800-9-10-10 6.200-1 9-4 10-10Z" fill={color} />
@@ -16,22 +24,17 @@ export const Whoosh = ({ size = 26, className }) => (
   <Svg size={size} box="0 0 26 26" className={className}><path d="M5 4c1 5 0 9-3 13M13 5c1 6-1 11-5 16M21 8c0 6-3 11-7 15" /></Svg>
 )
 
+/** Three rays fanning out from a corner. */
+export const Rays = ({ size = 32, className }) => (
+  <Svg size={size} box="0 0 32 30" className={className}><path d="M4 12.500c1.500-4 3.500-7 6.500-9.500M9.500 18.500c8-2 14.500-6.500 20-13.500M12 26.500c5.500 1 10.500.7 16-.8" /></Svg>
+)
+
 export const SpeechBubbles = ({ size = 92, className }) => (
   <Svg size={size} box="0 0 92 84" className={className}>
     <path d="M12 6h34a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8H26l-10 9v-9h-4a8 8 0 0 1-8-8V14a8 8 0 0 1 8-8Z" fill="#fff" />
     <path d="m18 31 7-17 7 17M20.500 25h9M44 21v10M44 26a5 5 0 1 0-10 0 5 5 0 0 0 10 0Z" />
     <path d="M46 34h32a8 8 0 0 1 8 8v18a8 8 0 0 1-8 8h-3v9l-10-9H46a8 8 0 0 1-8-8V42a8 8 0 0 1 8-8Z" fill="#dbf5f0" />
     <path d="m55 45-6 6 6 6M69 45l6 6-6 6M64 43l-4 16" />
-  </Svg>
-)
-
-export const TeaGlass = ({ size = 64, className }) => (
-  <Svg size={size} box="0 0 64 80" className={className}>
-    <path d="M25 13c-3-3 3-5 0-9M34 13c-3-3 3-5 0-9" />
-    <path d="M18 18h26c0 9-7 12-7 20s7 11 7 19c0 7-5 10-13 10s-13-3-13-10c0-8 7-11 7-19s-7-11-7-20Z" fill="#fff" />
-    <path d="M21.500 27h19c-2 4-3.500 7-3.500 11 0 8 7 11 7 19 0 7-5 10-13 10s-13-3-13-10c0-8 7-11 7-19 0-4-1.500-7-3.500-11Z" fill="#ffb98f" />
-    <path d="M7 68c5 5 14 7 24 7s19-2 24-7Z" fill="#fff" />
-    <path d="M24 56c0 3 2 5 4 5" stroke="#fff" />
   </Svg>
 )
 

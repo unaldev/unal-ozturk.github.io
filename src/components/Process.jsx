@@ -4,7 +4,7 @@ import { numbers, process } from '../content.js'
 import { Icon } from './Doodles.jsx'
 import { useSmooth } from './smooth.js'
 import { useMedia } from './useMedia.js'
-import { Button, Reveal, SectionHead, bg, fill } from './ui.jsx'
+import { Button, Pill, Reveal, SectionHead, bg, fill, usePillDelay } from './ui.jsx'
 
 function Step({ step, index, total, progress }) {
   const calm = useReducedMotion()
@@ -24,7 +24,8 @@ function Step({ step, index, total, progress }) {
   )
 }
 
-function Count({ to }) {
+function Count({ to, index }) {
+  const delay = usePillDelay(index)
   const ref = useRef(null)
   const seen = useInView(ref, { once: true })
   const calm = useReducedMotion()
@@ -32,10 +33,17 @@ function Count({ to }) {
   useEffect(() => {
     if (!seen) return
     if (calm) return setN(to)
-    const run = animate(0, to, { duration: 1.2, ease: 'easeOut', onUpdate: (v) => setN(Math.round(v)) })
+    const run = animate(0, to, { duration: 1.2, delay, ease: 'easeOut', onUpdate: (v) => setN(Math.round(v)) })
     return () => run.stop()
-  }, [seen, calm, to])
-  return <span ref={ref}><span aria-hidden="true">{n}</span><span className="sr-only">{to}</span></span>
+  }, [seen, calm, to, delay])
+  // The hidden final number keeps the width steady, so the pills beside it do not shift while it counts.
+  return (
+    <span ref={ref} className="inline-grid">
+      <span aria-hidden="true" className="[grid-area:1/1]">{n}</span>
+      <span aria-hidden="true" className="invisible [grid-area:1/1]">{to}</span>
+      <span className="sr-only">{to}</span>
+    </span>
+  )
 }
 
 export default function Process() {
@@ -60,12 +68,10 @@ export default function Process() {
         <SectionHead title={numbers.title} text={numbers.text} />
         <ul className="mx-auto mt-14 flex max-w-[1000px] flex-wrap justify-center gap-6">
           {numbers.items.map((it, i) => (
-            <li key={it.label}>
-              <Reveal delay={i * 0.08} className="flex h-[92px] items-center gap-4 rounded-full border-[1.5px] border-ink bg-white pl-7 pr-10">
-                <span className={`outline-number text-[58px] font-semibold leading-none tracking-[-0.03em] ${fill[it.color]}`}><Count to={it.value} /></span>
-                <span className="max-w-[150px] text-[17px] font-light leading-[1.3]">{it.label}</span>
-              </Reveal>
-            </li>
+            <Pill key={it.label} index={i} className="h-[92px] gap-4 pl-7 pr-10">
+              <span className={`outline-number text-[58px] font-semibold leading-none tracking-[-0.03em] ${fill[it.color]}`}><Count to={it.value} index={i} /></span>
+              <span className="max-w-[150px] text-[17px] font-light leading-[1.3]">{it.label}</span>
+            </Pill>
           ))}
         </ul>
       </div>
