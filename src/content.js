@@ -47,9 +47,9 @@ export const shortcuts = [
 
 export const work = {
   title: 'Bazı projelerim',
-  intro: 'Her birinin **canlı demosunu** deneyebilir, **kaynak kodunu** GitHub’da inceleyebilirsiniz.',
+  intro: 'Her birinin **canlı demosunu** deneyebilirsiniz. “Çalışıyorsa dokunma” derler, ben dayanamadım: **hepsini yeniliyorum.**',
   demoButton: 'Projeyi Gör',
-  codeLink: 'Kaynak kodu',
+  // badge is the small label on a project's picture. Delete the line to remove the label.
   projects: [
     {
       title: 'FlowHub CRM',
@@ -59,7 +59,7 @@ export const work = {
       imagePosition: 'left top',
       color: 'butter',
       demo: 'https://flowhub-crm.vercel.app/',
-      code: 'https://github.com/unal-ozturk/flowhub-crm',
+      badge: 'Yeni sürümü yolda',
     },
     {
       title: 'Nexus NFT',
@@ -68,7 +68,7 @@ export const work = {
       image: nexus,
       color: 'lilac',
       demo: 'https://nft-marketplace-indol-theta.vercel.app',
-      code: 'https://github.com/unal-ozturk/nft-marketplace',
+      badge: 'Yeni sürümü yolda',
     },
     {
       title: 'MyVid AI',
@@ -77,7 +77,7 @@ export const work = {
       image: myvid,
       color: 'mint',
       demo: 'https://myvid-ai.vercel.app',
-      code: 'https://github.com/unal-ozturk/myvid-ai',
+      badge: 'Yeni sürümü yolda',
     },
     {
       title: 'Hastane Yönetim Sistemi',
@@ -87,7 +87,7 @@ export const work = {
       imagePosition: 'left top',
       color: 'sky',
       demo: 'https://hospital-management-tau-mauve.vercel.app',
-      code: 'https://github.com/unal-ozturk/hospital-management',
+      badge: 'Yeni sürümü yolda',
     },
   ],
   more: 'Daha fazlasını görmek ister misiniz?',

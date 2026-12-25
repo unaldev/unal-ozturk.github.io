@@ -7,6 +7,7 @@ import Process from './components/Process.jsx'
 import About from './components/About.jsx'
 import Skills from './components/Skills.jsx'
 import Contact from './components/Contact.jsx'
+import Footer from './components/Footer.jsx'
 
 export default function App() {
   // A shared link such as /#projeler opens at that section. A page refresh keeps its place.
@@ -24,16 +25,18 @@ export default function App() {
 
   return (
     <>
+      <a href="#icerik" className="btn skip">İçeriğe geç</a>
       <Header />
-      <main>
+      <main id="icerik" tabIndex={-1}>
         <Hero />
         <Work />
         <Quote />
         <Process />
         <About />
         <Skills />
+        <Contact />
       </main>
-      <Contact />
+      <Footer />
     </>
   )
 }

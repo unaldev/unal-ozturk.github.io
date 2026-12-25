@@ -58,7 +58,7 @@ function Card({ card, index, pile, step, row }) {
   return (
     <motion.div style={{ x, y, rotate, willChange: 'transform' }} className="card relative flex min-h-[320px] flex-col items-center justify-center bg-white px-5 py-9 text-center min-[1000px]:min-h-[340px] min-[1000px]:px-9">
       <Icon name={card.icon} />
-      <h3 className="h3 mt-6">{card.title}</h3>
+      <h2 className="h3 mt-6">{card.title}</h2>
       <p className="body mt-2 max-w-[270px] max-[999px]:text-[16px]">{card.text}</p>
       <a href={card.href} aria-label={card.title} className={`mt-7 grid h-10 w-[52px] shrink-0 place-items-center rounded-full border-[1.5px] border-ink deepen ${bg[card.color]}`}>
         <ArrowRight size={20} strokeWidth={1.6} />

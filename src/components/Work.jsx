@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { site, work } from '../content.js'
+import { Spark } from './Doodles.jsx'
 import { useSmooth } from './smooth.js'
 import { useMedia } from './useMedia.js'
 import { Button, Reveal, SectionHead, bg } from './ui.jsx'
@@ -19,14 +20,19 @@ function Project({ project, index, total, progress }) {
           <h3 className="text-[32px] font-medium leading-tight tracking-[-0.04em] sm:text-[38px]">{project.title}</h3>
           <p lang="en" className="mt-2 text-[15px] uppercase">{project.tags}</p>
           <p className="body mt-7 max-w-[400px]">{project.text}</p>
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Button href={project.demo}>{work.demoButton}</Button>
-            <a href={project.code} target="_blank" rel="noreferrer" className="text-[17px] underline decoration-1 underline-offset-4 hover:decoration-2">{work.codeLink}</a>
-          </div>
+          <div className="mt-8"><Button href={project.demo}>{work.demoButton}</Button></div>
         </div>
-        <a href={project.demo} target="_blank" rel="noreferrer" aria-label={`${project.title} demosunu aç`} className={`card order-1 block aspect-[600/432] overflow-hidden px-[4%] pt-[6.5%] min-[1000px]:order-2 ${bg[project.color]}`}>
-          <img src={project.image} alt={`${project.title} ekran görüntüsü`} loading="lazy" style={{ objectPosition: project.imagePosition || 'center top' }} className="h-full w-full rounded-t-[14px] object-cover shadow-[0_0_0_1px_rgba(28,28,28,.08)]" />
-        </a>
+        <div className="relative order-1 min-[1000px]:order-2">
+          <a href={project.demo} target="_blank" rel="noreferrer" aria-label={`${project.title} demosunu aç`} className={`card relative block aspect-[600/432] overflow-hidden ${bg[project.color]}`}>
+            <img src={project.image} alt={`${project.title} ekran görüntüsü`} loading="lazy" style={{ objectPosition: project.imagePosition || 'center top' }} className="absolute left-[4%] top-[9%] h-[91%] w-[92%] rounded-t-[14px] object-cover shadow-[0_0_0_1px_rgba(28,28,28,.08)]" />
+          </a>
+          {project.badge && (
+            <p className="pointer-events-none absolute -right-2 -top-4 rotate-6 rounded-full border-[1.5px] border-ink bg-pink px-4 py-1.5 text-[15px] min-[640px]:-right-2.5 min-[640px]:-top-5 min-[640px]:px-5 min-[640px]:py-2 min-[640px]:text-[17px] min-[1000px]:-top-2">
+              {project.badge}
+              <Spark size={28} className="absolute -left-2 -top-4" />
+            </p>
+          )}
+        </div>
       </motion.article>
     </div>
   )
