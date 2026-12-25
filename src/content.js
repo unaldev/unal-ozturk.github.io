@@ -102,11 +102,11 @@ export const quote = {
 export const process = {
   title: 'Temiz kod, açık bir cümledir.',
   text: 'Çevirmenlik bana bir şeyi başka bir biçime aktarmadan önce tam olarak anlamayı öğretti. Arayüzleri de böyle geliştiriyorum: dikkatle okuyor, yapıyı buluyor, sade yazıyor ve benden sonra gelenin de kolayca anlamasını sağlıyorum.',
-  button: 'Sonuçları Gör',
+  button: 'Birlikte Çalışalım',
   steps: [
     { title: 'Kaynağı Okumak', color: 'peach', icon: 'read', text: 'Her proje anlamakla başlar: Kim kullanacak, ne yapmak istiyor, nerede zorlanabilir? Bir proje tanımı da en az bir metin kadar dikkatli okunmayı hak eder.' },
-    { title: 'Yapıyı Kurmak', color: 'mint', icon: 'structure', text: 'Ayrıntıya girmeden önce sayfaları, kullanıcı rollerini ve verileri planlarım. Hastane ve CRM projelerimde her rolün kendi ekranları ve kendi akışı var.' },
-    { title: 'Bileşenlerle Geliştirmek', color: 'pink', icon: 'build', text: 'Küçük ve yeniden kullanılabilir React bileşenleri yazarım. Ortak verileri Redux Toolkit ile tek yerde tutarım, böylece uygulama büyürken de kolayca değişir.' },
+    { title: 'Yapıyı Kurmak', color: 'mint', icon: 'structure', text: 'Ayrıntıya girmeden önce sayfaları, kullanıcı rollerini ve verileri planlıyorum. Örneğin hastane ve CRM projelerimde her rolün kendi ekranları ve akışı var.' },
+    { title: 'Bileşenlerle Geliştirmek', color: 'pink', icon: 'build', text: 'Küçük ve yeniden kullanılabilir React bileşenleri yazıyorum. Ortak verileri Redux Toolkit ile tek bir yerde tutuyorum, böylece uygulama büyüdükçe değişiklik yapmak da kolay oluyor.' },
     { title: 'Açıkça Anlatmak', color: 'sky', icon: 'explain', text: 'Projelerim, kurulum adımlarından mimariye kadar yazılı belgeleriyle birlikte gelir. Başka biri açıp anlayabiliyorsa iş tamamdır.' },
   ],
 }

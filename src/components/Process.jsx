@@ -57,7 +57,7 @@ export default function Process() {
           <Reveal>
             <h2 className="h2 max-w-[520px]">{process.title}</h2>
             <p className="body mt-7 max-w-[520px]">{process.text}</p>
-            <div className="mt-9"><Button href="#projeler">{process.button}</Button></div>
+            <div className="mt-9"><Button href="#iletisim">{process.button}</Button></div>
           </Reveal>
         </div>
         <div ref={ref} className="grid gap-[30px]">
