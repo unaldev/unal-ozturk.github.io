@@ -40,9 +40,9 @@ export const hero = {
 }
 
 export const shortcuts = [
-  { title: 'Projelerim', text: 'Projelerimi inceleyin, canlı demolarını deneyin.', href: '#projeler', icon: 'work', color: 'sky' },
+  { title: 'Projelerim', text: 'Projelerimi inceleyin, canlı demoları deneyin.', href: '#projeler', icon: 'work', color: 'sky' },
   { title: 'Hakkımda', text: 'Dil çevirmekten kod yazmaya uzanan hikâyem.', href: '#hakkimda', icon: 'about', color: 'butter' },
-  { title: 'İletişim', text: 'Bir fikriniz ya da sorunuz mu var? Konuşalım.', href: '#iletisim', icon: 'contact', color: 'mint' },
+  { title: 'İletişim', text: 'Bir fikriniz ya da sorunuz mu var? Öyleyse konuşalım.', href: '#iletisim', icon: 'contact', color: 'mint' },
 ]
 
 export const work = {
@@ -91,7 +91,7 @@ export const work = {
     },
   ],
   more: 'Daha fazlasını görmek ister misiniz?',
-  moreButton: 'Tümü GitHub’da',
+  moreButton: 'Hepsi GitHub’da',
 }
 
 export const quote = {
