@@ -96,7 +96,7 @@ export const work = {
 
 export const quote = {
   text: 'Başka bir dile sahip olmak, ikinci bir ruha sahip olmaktır.',
-  note: 'Şarlman’a atfedilen bir söz. Benim yeni dilim ise **TypeScript**.',
+  note: 'Bu, Şarlman’a atfedilen bir söz. Benim yeni dilim ise **TypeScript**.',
 }
 
 export const process = {

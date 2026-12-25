@@ -1,5 +1,6 @@
+import tape from '../assets/tape.svg'
 import { about, site } from '../content.js'
-import { RoundBadge, Tape } from './Doodles.jsx'
+import { RoundBadge } from './Doodles.jsx'
 import StackIcon from './StackIcon.jsx'
 import { Reveal, bg } from './ui.jsx'
 
@@ -15,7 +16,7 @@ export default function About() {
           <image href={site.photo} width="560" height="560" preserveAspectRatio="xMidYMid slice" clipPath="url(#frame)" />
           <path d={frame} fill="none" stroke="#1c1c1c" strokeWidth="1.500" strokeLinejoin="round" />
         </svg>
-        <Tape className="absolute left-1/2 -top-[34px] w-[44%] -translate-x-1/2" />
+        <img src={tape} alt="" className="absolute left-[51.9%] -top-[35px] w-[44.8%] -translate-x-1/2" />
         <RoundBadge href="#iletisim" aria-label="İletişim bölümüne git" text={about.badge} className="absolute bottom-[3%] left-[3%] scale-90 origin-bottom-left sm:scale-100" />
       </Reveal>
       <div>

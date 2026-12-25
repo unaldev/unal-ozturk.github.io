@@ -73,15 +73,6 @@ export const Chat = ({ size = 82, className }) => (
   </svg>
 )
 
-export const Tape = ({ className }) => (
-  <svg viewBox="0 0 250 64" className={className} aria-hidden="true">
-    <path d="M16 12C80 0 170 2 246 20l-10 9 8 8-9 7 3 12C170 62 90 56 8 60l8-10-10-7 9-9-12-6Z" fill="#e1f2ff" stroke="#1c1c1c" strokeWidth="1.500" strokeLinejoin="round" />
-    <g fill="none" stroke="#1c1c1c" strokeWidth="2.600" strokeLinecap="round" strokeLinejoin="round">
-      <path d="m44 22-6 6 6 6M84 38l6 6-6 6M122 18l-6 6 6 6M160 36l6 6-6 6M204 26l-6 6 6 6M60 46l4-12M104 38l4-12M142 50l4-12M184 34l4-12M218 50l4-12" />
-    </g>
-  </svg>
-)
-
 export const CurlyArrow = ({ className }) => (
   <svg width="54" viewBox="0 0 54 44" className={className} fill="none" stroke="currentColor" strokeWidth="1.800" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
     <path d="M50 40C48 20 32 9 6 11M16 3 5 11l12 9" />
