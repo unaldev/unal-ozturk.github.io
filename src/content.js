@@ -34,7 +34,7 @@ export const hero = {
   name: 'Ben Ünal,',
   role: 'frontend developer’ım.',
   intro:
-    'Yıllarca çevirmen olarak diller arasında köprü kurdum. Şimdi ise **React**, **TypeScript** ve **Redux Toolkit** ile fikirleri her ekrana uyumlu web uygulamalarına dönüştürüyorum.',
+    'Yıllarca çevirmen olarak diller arasında köprü kurdum. Şimdi ise tasarımla kullanıcı arasında kuruyorum: **modern**, **hızlı** ve **her ekrana uyumlu** web uygulamaları geliştiriyorum.',
   leftTag: 'Web Geliştirme',
   rightTag: 'Modern Arayüzler',
 }
