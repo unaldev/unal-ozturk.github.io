@@ -7,7 +7,6 @@ import Process from './components/Process.jsx'
 import About from './components/About.jsx'
 import Skills from './components/Skills.jsx'
 import Contact from './components/Contact.jsx'
-import Footer from './components/Footer.jsx'
 
 export default function App() {
   // A shared link such as /#projeler opens at that section. A page refresh keeps its place.
@@ -36,7 +35,6 @@ export default function App() {
         <Skills />
         <Contact />
       </main>
-      <Footer />
     </>
   )
 }
