@@ -24,7 +24,7 @@ function Step({ step, index, total, progress }) {
   )
 }
 
-function Count({ to, index }) {
+function Count({ to, suffix = '', index }) {
   const delay = usePillDelay(index)
   const ref = useRef(null)
   const seen = useInView(ref, { once: true })
@@ -39,9 +39,9 @@ function Count({ to, index }) {
   // The hidden final number keeps the width steady, so the pills beside it do not shift while it counts.
   return (
     <span ref={ref} className="inline-grid">
-      <span aria-hidden="true" className="[grid-area:1/1]">{n}</span>
-      <span aria-hidden="true" className="invisible [grid-area:1/1]">{to}</span>
-      <span className="sr-only">{to}</span>
+      <span aria-hidden="true" className="[grid-area:1/1]">{n}{suffix}</span>
+      <span aria-hidden="true" className="invisible [grid-area:1/1]">{to}{suffix}</span>
+      <span className="sr-only">{to}{suffix}</span>
     </span>
   )
 }
@@ -69,7 +69,7 @@ export default function Process() {
         <ul className="mx-auto mt-14 flex max-w-[1000px] flex-wrap justify-center gap-6">
           {numbers.items.map((it, i) => (
             <Pill key={it.label} index={i} className="h-[92px] gap-4 pl-7 pr-10">
-              <span className={`outline-number text-[58px] font-semibold leading-none tracking-[-0.03em] ${fill[it.color]}`}><Count to={it.value} index={i} /></span>
+              <span className={`outline-number text-[58px] font-semibold leading-none tracking-[-0.03em] ${fill[it.color]}`}><Count to={it.value} suffix={it.suffix} index={i} /></span>
               <span className="max-w-[150px] text-[17px] font-light leading-[1.3]">{it.label}</span>
             </Pill>
           ))}

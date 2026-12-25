@@ -115,11 +115,11 @@ export const numbers = {
   title: 'Rakamlarla ben',
   text: 'Yeni bir kariyer, **dürüst** rakamlar. Hepsini **GitHub** profilimde görebilirsiniz.',
   items: [
-    { value: 8, label: 'Herkese açık depo', color: 'peach' },
+    { value: 8, label: 'Herkese açık repo', color: 'peach' },
     { value: 4, label: 'Canlı React demosu', color: 'lilac' },
-    { value: 18, label: 'Kod yazılan eğitim günü', color: 'sky' },
-    { value: 5, label: 'Kişilik FlowHub ekibi', color: 'mint' },
-    { value: 2, label: 'Meslek: dil ve kod', color: 'pink' },
+    { value: 15, suffix: '+', label: 'Kullandığım teknoloji', color: 'sky' },
+    { value: 3, label: 'Ekran: telefon, tablet, bilgisayar', color: 'mint' },
+    { value: 1, label: 'Piksel bile fark eder', color: 'pink' },
   ],
 }
 
