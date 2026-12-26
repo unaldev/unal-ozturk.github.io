@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { MotionConfig } from 'motion/react'
 import Header from './components/Header.jsx'
 import Hero from './components/Hero.jsx'
 import Work from './components/Work.jsx'
@@ -12,7 +13,7 @@ export default function App() {
   // A shared link such as /#projeler opens at that section. A page refresh keeps its place.
   useEffect(() => {
     if (performance.getEntriesByType('navigation')[0]?.type !== 'navigate') return
-    const section = document.getElementById(location.hash.slice(1))
+    const section = location.hash && document.getElementById(location.hash.slice(1))
     if (!section) return
     const open = () => section.scrollIntoView({ behavior: 'instant' })
     open()
@@ -23,7 +24,7 @@ export default function App() {
   }, [])
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <a href="#icerik" className="btn skip">İçeriğe geç</a>
       <Header />
       <main id="icerik" tabIndex={-1}>
@@ -35,6 +36,6 @@ export default function App() {
         <Skills />
         <Contact />
       </main>
-    </>
+    </MotionConfig>
   )
 }

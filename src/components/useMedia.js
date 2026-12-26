@@ -1,14 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useSyncExternalStore } from 'react'
 
-/** True while the given media query matches. */
+/** True while the given media query matches. While the page is being built there is no screen, so it is false then. */
 export function useMedia(query) {
-  const [match, setMatch] = useState(() => window.matchMedia(query).matches)
-  useEffect(() => {
+  const subscribe = useCallback((notify) => {
     const m = window.matchMedia(query)
-    const on = () => setMatch(m.matches)
-    on()
-    m.addEventListener('change', on)
-    return () => m.removeEventListener('change', on)
+    m.addEventListener('change', notify)
+    return () => m.removeEventListener('change', notify)
   }, [query])
-  return match
+  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches, () => false)
 }

@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>Ünal Öztürk | Frontend Developer</title>
     <meta name="description" content="Çevirmenlikten frontend geliştirmeye geçen Ünal Öztürk’ün React projeleri ve portfolyosu." />
     <meta property="og:title" content="Ünal Öztürk | Frontend Developer" />
@@ -19,9 +19,33 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="canonical" href="https://unalozturk.com/" />
     <meta name="theme-color" content="#e3e2ff" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "@id": "https://unalozturk.com/#website",
+            "url": "https://unalozturk.com/",
+            "name": "Ünal Öztürk",
+            "inLanguage": "tr",
+            "author": { "@id": "https://unalozturk.com/#person" }
+          },
+          {
+            "@type": "Person",
+            "@id": "https://unalozturk.com/#person",
+            "name": "Ünal Öztürk",
+            "jobTitle": "Frontend Developer",
+            "url": "https://unalozturk.com/",
+            "sameAs": ["https://github.com/unal-ozturk", "https://www.instagram.com/unalozturk.11/"]
+          }
+        ]
+      }
+    </script>
+    <noscript><style>#root [style*="opacity:0"], #root [style*="visibility:hidden"] { opacity: 1 !important; visibility: visible !important; transform: none !important; }</style></noscript>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="./src/main.jsx"></script>
+    <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

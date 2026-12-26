@@ -1,5 +1,5 @@
-import { useLayoutEffect, useRef } from 'react'
-import { motion, useMotionValue, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { motion, useMotionValue, useScroll, useTransform } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 import { shortcuts } from '../content.js'
 import { Icon } from './Doodles.jsx'
@@ -17,9 +17,10 @@ export default function Shortcuts() {
   const ref = useRef(null)
   const start = useRef(0)
   const step = useMotionValue(0) // distance between two neighbouring cards, in px
+  const [ready, setReady] = useState(false) // the pile can only be placed once the cards are measured
   const row = useMedia('(min-width: 700px)')
   const wide = useMedia('(min-width: 1000px)')
-  const calm = useReducedMotion()
+  const calm = useMedia('(prefers-reduced-motion: reduce)')
   const { scrollY } = useScroll()
   const gap = wide ? 40 : 20
   const distance = row ? 196 : 340
@@ -33,6 +34,7 @@ export default function Shortcuts() {
       step.set((row ? first.offsetWidth : first.offsetHeight) + gap)
     }
     measure()
+    setReady(true)
     const watch = new ResizeObserver(measure)
     watch.observe(document.body)
     window.addEventListener('resize', measure)
@@ -40,11 +42,13 @@ export default function Shortcuts() {
   }, [row, gap, step])
 
   // 1 = stacked, 0 = fully spread
-  const target = useTransform(scrollY, (y) => (calm ? 0 : 1 - Math.min(1, Math.max(0, (y - start.current) / distance))))
-  const pile = useSmooth(target)
+  const target = useTransform(scrollY, (y) => 1 - Math.min(1, Math.max(0, (y - start.current) / distance)))
+  const moving = useSmooth(target)
+  const still = useMotionValue(0)
+  const pile = calm ? still : moving
 
   return (
-    <div ref={ref} className="mx-auto grid max-w-[1100px] min-[700px]:grid-cols-3" style={{ gap }}>
+    <div ref={ref} className="mx-auto grid max-w-[1100px] gap-5 min-[700px]:grid-cols-3 min-[1000px]:gap-10" style={{ visibility: ready ? 'visible' : 'hidden' }}>
       {shortcuts.map((card, i) => <Card key={card.title} card={card} index={i} pile={pile} step={step} row={row} />)}
     </div>
   )
