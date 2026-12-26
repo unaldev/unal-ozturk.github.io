@@ -1,8 +1,15 @@
 @import 'tailwindcss';
 
+/* Stands in until Host Grotesk arrives. Sized to match it, so the words do not grow or move when it takes over. */
+@font-face {
+  font-family: 'Host Grotesk Fallback';
+  src: local('Arial'), local('Liberation Sans'), local('Roboto');
+  size-adjust: 101.3%; ascent-override: 100.2%; descent-override: 31.1%; line-gap-override: 0%;
+}
+
 /* Colors and fonts: change them here and the whole site follows. */
 @theme {
-  --font-sans: 'Host Grotesk Variable', system-ui, sans-serif;
+  --font-sans: 'Host Grotesk Variable', 'Host Grotesk Fallback', system-ui, sans-serif;
   --font-hand: 'Caveat', cursive;
   --color-ink: #1c1c1c;
   --color-lilac: #e3e2ff;
