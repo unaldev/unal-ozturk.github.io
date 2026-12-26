@@ -28,6 +28,11 @@ main:focus { outline: none; }
    On wide screens the name and the icons still line up with the edges of the page. */
 .menu-bar { width: min(1240px, 100% - 20px); margin-inline: auto; }
 .card { border: 1.5px solid var(--color-ink); border-radius: 20px; }
+/* The three cards that turn while they spread. Same look, but the line is a second background: Firefox draws a rounded
+   border again in every frame of a turn. Printers leave backgrounds out, so on paper it stays a border. */
+@media screen {
+  .card-turning { border-color: transparent; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(var(--color-ink), var(--color-ink)) border-box; }
+}
 
 .h1 { font-size: clamp(44px, 7.4vw, 92px); line-height: 1.12; letter-spacing: -0.045em; font-weight: 500; }
 /* Sized so the greeting stays on two lines, on phones too. */

@@ -6,11 +6,15 @@ import { cancelFrame, frame, useMotionValue } from 'motion/react'
 const SLOW = 15 - Math.sqrt(125)
 const FAST = 15 + Math.sqrt(125)
 
+const now = () => performance.now()
+/** The time of the frame being drawn. Evenly spaced, even when the browser gets to a frame a little late. */
+export const frameTime = () => document.timeline.currentTime
+
 /**
  * Follows a scroll value with a soft spring. Each frame uses the spring's exact formula and
  * carries the speed over from the last frame, so the motion stays even while you keep scrolling.
  */
-export function useSmooth(target) {
+export function useSmooth(target, clock = now) {
   const out = useMotionValue(target.get())
   useEffect(() => {
     let x = target.get()
@@ -20,9 +24,9 @@ export function useSmooth(target) {
     out.set(x)
 
     const tick = () => {
-      const now = performance.now()
-      const dt = Math.min((now - last) / 1000, 0.064)
-      last = now
+      const time = clock()
+      const dt = Math.min((time - last) / 1000, 0.064)
+      last = time
       const goal = target.get()
       const gap = x - goal
       const b = -(speed + SLOW * gap) / (FAST - SLOW)
@@ -42,12 +46,12 @@ export function useSmooth(target) {
     const wake = () => {
       if (running) return
       running = true
-      last = performance.now()
+      last = clock()
       frame.update(tick, true)
     }
     wake()
     const stop = target.on('change', wake)
     return () => { stop(); cancelFrame(tick) }
-  }, [target, out])
+  }, [target, out, clock])
   return out
 }
