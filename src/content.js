@@ -18,7 +18,7 @@ export const site = {
   email: '', //    e.g. 'you@example.com'
   linkedin: '', // e.g. 'https://www.linkedin.com/in/your-name'
   github: 'https://github.com/unal-ozturk',
-  instagram: 'https://www.instagram.com/unalozturk.11/',
+  instagram: 'https://www.instagram.com/unalozturk.dev/',
 }
 
 export const nav = [
