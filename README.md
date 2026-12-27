@@ -24,10 +24,6 @@ npm run dev
 
 ## Publish it
 
-The site is live at [unalozturk.com](https://unalozturk.com) on GitHub Pages. Every push to `main` builds and publishes it (`.github/workflows/deploy.yml`), and changes can take up to 10 minutes to show. The domain is set in the repository under Settings, then Pages, so no `CNAME` file is needed.
+Every push to `main` builds and publishes it (`.github/workflows/deploy.yml`), and changes can take up to 10 minutes to show. The domain is set in the repository under Settings, then Pages, so no `CNAME` file is needed.
 
 If the domain ever changes, update the addresses in `index.html` too. `public/og.jpg` is the picture shown when the link is shared.
-
-## Credits
-
-Layout based on [Meeko](https://www.framer.com/marketplace/templates/meeko/), a free Framer template by Elemis. The code and drawings were written for this site. Fonts: Host Grotesk and Caveat (SIL Open Font License). Icons: Lucide (ISC) and Simple Icons (CC0).

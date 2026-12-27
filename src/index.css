@@ -35,6 +35,20 @@ main:focus { outline: none; }
    On wide screens the name and the icons still line up with the edges of the page. */
 .menu-bar { width: min(1240px, 100% - 20px); margin-inline: auto; }
 .card { border: 1.5px solid var(--color-ink); border-radius: 20px; }
+/* The project cards (Work.jsx). On a wide screen they stick below the menu one after another, 30px apart.
+   A card is 550px tall. In a short window it gets shorter, just enough for the button of the third card,
+   which sticks 190px down and has its button 148px below its middle, to stay 16px clear of the bottom edge.
+   The text keeps its size; the padding and the picture give way. Under 552px nothing more can give,
+   so there the cards simply follow each other, as they do on tablets. */
+.pile { --card-h: 550px; --card-pad: 58px; --shot-w: 600px; }
+@media (min-width: 1000px) and (min-height: 552px) {
+  .pile {
+    --card-h: clamp(396px, 2 * (100vh - 354px), 550px);
+    --card-pad: clamp(40px, (var(--card-h) - 316px) / 2, 58px);
+    --shot-w: calc((var(--card-h) - 2 * var(--card-pad) - 2px) * 600 / 432);
+  }
+  .pile > * { position: sticky; }
+}
 /* The three cards that turn while they spread. Same look, but the line is a second background: Firefox draws a rounded
    border again in every frame of a turn. Printers leave backgrounds out, so on paper it stays a border. */
 @media screen {
@@ -92,6 +106,32 @@ main:focus { outline: none; }
 }
 }
 
+/* The greeting: each piece fades in and rises 34px, one after the other (Hero.jsx sets the delays).
+   It is done here and not in JavaScript, so the words show as soon as the page does.
+   A piece starts at 0.001 and not at 0. On screen the two are the same, but a browser leaves out anything
+   at exactly 0 when it measures how soon the page showed its content (LCP). */
+.pop { animation: pop .7s cubic-bezier(.2, .7, .2, 1) var(--pop-delay, 0s) backwards; }
+@keyframes pop { from { opacity: .001; transform: translateY(34px); } }
+@keyframes pop-still { from { opacity: .001; } }
+.played .pop { animation: none; }
+
+/* The three cards under the greeting start as one fanned pile (Shortcuts.jsx). Until JavaScript has measured
+   them, these rules hold them in that same pile, so they too show with the page. A card moves over by its own
+   size plus the gap between two cards: upwards on phones, sideways on wider screens. */
+.fanned > * { will-change: transform; }
+.fanned > :nth-child(1) { transform: rotate(-6deg); }
+.fanned > :nth-child(2) { transform: translateY(calc(-100% - 20px)); }
+.fanned > :nth-child(3) { transform: translateY(calc(-200% - 40px)) rotate(6deg); }
+@media (min-width: 700px) {
+  .fanned > :nth-child(1) { transform: translateX(calc(100% + 20px)) rotate(-6deg); }
+  .fanned > :nth-child(2) { transform: none; }
+  .fanned > :nth-child(3) { transform: translateX(calc(-100% - 20px)) rotate(6deg); }
+}
+@media (min-width: 1000px) {
+  .fanned > :nth-child(1) { transform: translateX(calc(100% + 40px)) rotate(-6deg); }
+  .fanned > :nth-child(3) { transform: translateX(calc(-100% - 40px)) rotate(6deg); }
+}
+
 .outline-number { -webkit-text-stroke: 1.5px var(--color-ink); paint-order: stroke fill; }
 .spin { animation: spin 18s linear infinite; will-change: transform; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -101,6 +141,8 @@ main:focus { outline: none; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .spin, .float { animation: none; }
+  .pop { animation-name: pop-still; }
+  .fanned > :nth-child(n) { transform: none; }
   .roll > span, .stack-tile { transition: none; }
   .tilt:hover > * { transform: none !important; }
 }

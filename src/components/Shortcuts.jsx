@@ -17,7 +17,7 @@ export default function Shortcuts() {
   const ref = useRef(null)
   const start = useRef(0)
   const step = useMotionValue(0) // distance between two neighbouring cards, in px
-  const [ready, setReady] = useState(false) // the pile can only be placed once the cards are measured
+  const [ready, setReady] = useState(false) // until the cards are measured, CSS holds them in the pile (.fanned in index.css)
   const row = useMedia('(min-width: 700px)')
   const wide = useMedia('(min-width: 1000px)')
   const calm = useMedia('(prefers-reduced-motion: reduce)')
@@ -34,11 +34,12 @@ export default function Shortcuts() {
       step.set((row ? first.offsetWidth : first.offsetHeight) + gap)
     }
     measure()
-    setReady(true)
+    // Take over from the CSS two frames later, when the measured places have reached the cards, so nothing jumps.
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setReady(true)) })
     const watch = new ResizeObserver(measure)
     watch.observe(document.body)
     window.addEventListener('resize', measure)
-    return () => { watch.disconnect(); window.removeEventListener('resize', measure) }
+    return () => { cancelAnimationFrame(frame); watch.disconnect(); window.removeEventListener('resize', measure) }
   }, [row, gap, step])
 
   // 1 = stacked, 0 = fully spread
@@ -47,20 +48,32 @@ export default function Shortcuts() {
   const still = useMotionValue(0)
   const pile = calm ? still : moving
 
+  // In the pile the top card covers the arrows of the other two. When an arrow gets keyboard focus,
+  // go to where the cards are spread out and that arrow is in the middle of the screen.
+  const showOnFocus = (e) => {
+    if (calm || !e.target.matches(':focus-visible')) return
+    let top = 0
+    for (let el = e.target; el; el = el.offsetParent) top += el.offsetTop
+    const middle = top + e.target.offsetHeight / 2 - window.innerHeight / 2
+    // One frame later: Safari brings the arrow into view by itself after this, and that would undo the move.
+    const spread = Math.max(start.current + distance, middle)
+    requestAnimationFrame(() => window.scrollTo({ top: spread }))
+  }
+
   return (
-    <div ref={ref} className="mx-auto grid max-w-[1100px] gap-5 min-[700px]:grid-cols-3 min-[1000px]:gap-10" style={{ visibility: ready ? 'visible' : 'hidden' }}>
-      {shortcuts.map((card, i) => <Card key={card.title} card={card} index={i} pile={pile} step={step} row={row} />)}
+    <div ref={ref} onFocus={showOnFocus} className={`mx-auto grid max-w-[1100px] gap-5 min-[700px]:grid-cols-3 min-[1000px]:gap-10 ${ready ? '' : 'fanned'}`}>
+      {shortcuts.map((card, i) => <Card key={card.title} card={card} index={i} pile={pile} step={step} row={row} ready={ready} />)}
     </div>
   )
 }
 
-function Card({ card, index, pile, step, row }) {
+function Card({ card, index, pile, step, row, ready }) {
   const side = index - 1 // -1 left, 0 middle, 1 right
   const x = useTransform([pile, step], ([p, s]) => (row ? -side * p * s : 0))
   const y = useTransform([pile, step], ([p, s]) => (row ? 0 : -index * p * s))
   const rotate = useTransform(pile, (p) => side * p * TILT)
   return (
-    <motion.div style={{ x, y, rotate, willChange: 'transform' }} className="card card-turning relative flex min-h-[320px] flex-col items-center justify-center bg-white px-5 py-9 text-center min-[1000px]:min-h-[340px] min-[1000px]:px-9">
+    <motion.div style={ready ? { x, y, rotate, willChange: 'transform' } : undefined} className="card card-turning relative flex min-h-[320px] flex-col items-center justify-center bg-white px-5 py-9 text-center min-[1000px]:min-h-[340px] min-[1000px]:px-9">
       <Icon name={card.icon} />
       <h2 className="h3 mt-6">{card.title}</h2>
       <p className="body mt-2 max-w-[270px] max-[999px]:text-[16px]">{card.text}</p>
