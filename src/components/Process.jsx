@@ -12,7 +12,7 @@ function Step({ step, index, total, progress }) {
   const scale = useTransform(progress, [index / total, 1], [1, 1 - (total - 1 - index) * 0.026])
   return (
     <li className="lg:sticky" style={{ top: 132 + index * 17 }}>
-      <motion.article style={stacked && !calm ? { scale, willChange: 'transform' } : undefined} className={`card min-h-[336px] origin-top p-7 sm:p-10 ${bg[step.color]}`}>
+      <motion.article style={stacked && !calm ? { scale, willChange: 'transform' } : undefined} className={`card rim min-h-[336px] origin-top p-7 sm:p-10 ${bg[step.color]}`}>
         <div className="flex items-start justify-between">
           <span className="grid size-[74px] place-items-center rounded-full border-[1.5px] border-ink bg-white"><Icon name={step.icon} /></span>
           <span className="text-[18px] font-light">(0{index + 1})</span>

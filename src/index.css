@@ -55,6 +55,10 @@ main:focus { outline: none; }
   .card-turning { border-color: transparent; background: linear-gradient(#fff, #fff) padding-box, linear-gradient(var(--color-ink), var(--color-ink)) border-box; }
 }
 
+/* An invisible rim around the cards that turn or shrink while you scroll. The browser moves such a card as a picture.
+   If the line were the very edge of that picture, it would jump a whole pixel at a time and look broken. */
+@media screen and (forced-colors: none) { .rim { outline: 2px solid transparent; } }
+
 .h1 { font-size: clamp(44px, 7.4vw, 92px); line-height: 1.12; letter-spacing: -0.045em; font-weight: 500; }
 /* Sized so the greeting stays on two lines, on phones too. */
 .hero-title { font-size: clamp(27px, 8.5vw, 86px); }

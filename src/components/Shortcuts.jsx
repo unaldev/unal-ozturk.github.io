@@ -4,7 +4,7 @@ import { ArrowRight } from 'lucide-react'
 import { shortcuts } from '../content.js'
 import { Icon } from './Doodles.jsx'
 import { bg } from './ui.jsx'
-import { frameTime, useSmooth } from './smooth.js'
+import { useSmooth } from './smooth.js'
 import { useMedia } from './useMedia.js'
 
 const TILT = 6 // degrees, while the cards are stacked
@@ -44,7 +44,7 @@ export default function Shortcuts() {
 
   // 1 = stacked, 0 = fully spread
   const target = useTransform(scrollY, (y) => 1 - Math.min(1, Math.max(0, (y - start.current) / distance)))
-  const moving = useSmooth(target, frameTime)
+  const moving = useSmooth(target)
   const still = useMotionValue(0)
   const pile = calm ? still : moving
 
@@ -73,7 +73,7 @@ function Card({ card, index, pile, step, row, ready }) {
   const y = useTransform([pile, step], ([p, s]) => (row ? 0 : -index * p * s))
   const rotate = useTransform(pile, (p) => side * p * TILT)
   return (
-    <motion.div style={ready ? { x, y, rotate, willChange: 'transform' } : undefined} className="card card-turning relative flex min-h-[320px] flex-col items-center justify-center bg-white px-5 py-9 text-center min-[1000px]:min-h-[340px] min-[1000px]:px-9">
+    <motion.div style={ready ? { x, y, rotate, willChange: 'transform' } : undefined} className="card card-turning rim relative flex min-h-[320px] flex-col items-center justify-center bg-white px-5 py-9 text-center min-[1000px]:min-h-[340px] min-[1000px]:px-9">
       <Icon name={card.icon} />
       <h2 className="h3 mt-6">{card.title}</h2>
       <p className="body mt-2 max-w-[270px] max-[999px]:text-[16px]">{card.text}</p>

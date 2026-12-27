@@ -41,7 +41,7 @@ function Project({ project, index, total, progress }) {
   }
   return (
     <div style={{ top: 130 + index * 30 }} onFocus={showOnFocus}>
-      <motion.article style={stacked && !calm ? { scale, willChange: 'transform' } : undefined} className="card grid items-center gap-8 bg-white p-5 min-[640px]:p-8 min-[1000px]:h-(--card-h) min-[1000px]:grid-cols-[1fr_var(--shot-w)] min-[1000px]:gap-10 min-[1000px]:p-(--card-pad) min-[1000px]:max-[1240px]:grid-cols-2">
+      <motion.article style={stacked && !calm ? { scale, willChange: 'transform' } : undefined} className="card rim grid items-center gap-8 bg-white p-5 min-[640px]:p-8 min-[1000px]:h-(--card-h) min-[1000px]:grid-cols-[1fr_var(--shot-w)] min-[1000px]:gap-10 min-[1000px]:p-(--card-pad) min-[1000px]:max-[1240px]:grid-cols-2">
         <div className="order-2 px-1 pb-2 min-[1000px]:order-1">
           <h3 className="text-[32px] font-medium leading-tight tracking-[-0.04em] sm:text-[38px]">{project.title}</h3>
           <p lang="en" className="mt-2 text-[15px] uppercase">{project.tags}</p>

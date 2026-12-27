@@ -1,20 +1,18 @@
 import { useEffect } from 'react'
 import { cancelFrame, frame, useMotionValue } from 'motion/react'
 
-// A soft spring (stiffness 100, damping 30, mass 1) that never bounces.
-// Its two decay rates are the roots of r² - 30r + 100 = 0.
-const SLOW = 15 - Math.sqrt(125)
-const FAST = 15 + Math.sqrt(125)
+// How quickly the cards follow the page. Higher is quicker, lower is softer.
+const PACE = 7
 
-const now = () => performance.now()
 /** The time of the frame being drawn. Evenly spaced, even when the browser gets to a frame a little late. */
-export const frameTime = () => document.timeline.currentTime
+const frameTime = () => document.timeline.currentTime
 
 /**
- * Follows a scroll value with a soft spring. Each frame uses the spring's exact formula and
- * carries the speed over from the last frame, so the motion stays even while you keep scrolling.
+ * Follows a scroll value with a soft spring that never bounces (critically damped: it settles as fast as it can
+ * without overshooting). Each frame uses the spring's exact formula and carries the speed over from the last frame,
+ * so the cards keep gliding between two clicks of a mouse wheel and do not creep for long at the end.
  */
-export function useSmooth(target, clock = now) {
+export function useSmooth(target) {
   const out = useMotionValue(target.get())
   useEffect(() => {
     let x = target.get()
@@ -24,17 +22,15 @@ export function useSmooth(target, clock = now) {
     out.set(x)
 
     const tick = () => {
-      const time = clock()
-      const dt = Math.min((time - last) / 1000, 0.064)
+      const time = frameTime()
+      const dt = Math.min(Math.max(time - last, 0) / 1000, 0.064) // Safari's clock can step back a little
       last = time
       const goal = target.get()
       const gap = x - goal
-      const b = -(speed + SLOW * gap) / (FAST - SLOW)
-      const a = gap - b
-      const slow = a * Math.exp(-SLOW * dt)
-      const fast = b * Math.exp(-FAST * dt)
-      x = goal + slow + fast
-      speed = -SLOW * slow - FAST * fast
+      const push = speed + PACE * gap
+      const fade = Math.exp(-PACE * dt)
+      x = goal + (gap + push * dt) * fade
+      speed = (push - PACE * (gap + push * dt)) * fade
       if (Math.abs(x - goal) < 0.0001 && Math.abs(speed) < 0.0005) {
         x = goal
         speed = 0
@@ -46,12 +42,12 @@ export function useSmooth(target, clock = now) {
     const wake = () => {
       if (running) return
       running = true
-      last = clock()
+      last = frameTime()
       frame.update(tick, true)
     }
     wake()
     const stop = target.on('change', wake)
     return () => { stop(); cancelFrame(tick) }
-  }, [target, out, clock])
+  }, [target, out])
   return out
 }
