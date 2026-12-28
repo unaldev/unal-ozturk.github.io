@@ -9,17 +9,23 @@ import { Button, Pill, Reveal, SectionHead, bg, fill, usePillDelay } from './ui.
 function Step({ step, index, total, progress }) {
   const calm = useReducedMotion()
   const stacked = useMedia('(min-width: 1024px)')
-  const scale = useTransform(progress, [index / total, 1], [1, 1 - (total - 1 - index) * 0.026])
+  const piled = stacked && !calm
+  const from = index / total
+  const scale = useTransform(progress, (p) => (piled && p > from ? 1 - 0.026 * (total - 1 - index) * (p - from) / (1 - from) : 1))
   return (
     <li className="lg:sticky" style={{ top: 132 + index * 17 }}>
-      <motion.article style={stacked && !calm ? { scale, willChange: 'transform' } : undefined} className={`card rim min-h-[336px] origin-top p-7 sm:p-10 ${bg[step.color]}`}>
+      <article className="relative">
+        {/* Only the frame shrinks. The words keep their size and stay sharp. */}
+        <motion.div aria-hidden="true" style={{ scale, willChange: piled ? 'transform' : 'auto' }} className={`card rim steady absolute inset-0 origin-top ${bg[step.color]}`} />
+        <div className="card relative min-h-[336px] border-transparent! p-7 sm:p-10 forced-colors:border-[Canvas]!">
         <div className="flex items-start justify-between">
           <span className="grid size-[74px] place-items-center rounded-full border-[1.5px] border-ink bg-white"><Icon name={step.icon} /></span>
           <span className="text-[18px] font-light">(0{index + 1})</span>
         </div>
         <h3 className="h3 mt-8">{step.title}</h3>
         <p className="body mt-3">{step.text}</p>
-      </motion.article>
+        </div>
+      </article>
     </li>
   )
 }

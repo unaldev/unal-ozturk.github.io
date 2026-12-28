@@ -31,7 +31,8 @@ export function useSmooth(target) {
       const fade = Math.exp(-PACE * dt)
       x = goal + (gap + push * dt) * fade
       speed = (push - PACE * (gap + push * dt)) * fade
-      if (Math.abs(x - goal) < 0.0001 && Math.abs(speed) < 0.0005) {
+      // Less than half a pixel to go: arrive now. Creeping on would only leave thin lines blurred between two pixels.
+      if (Math.abs(x - goal) < 0.0012 && Math.abs(speed) < 0.02) {
         x = goal
         speed = 0
         running = false

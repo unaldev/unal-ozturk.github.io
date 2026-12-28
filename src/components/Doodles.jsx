@@ -98,7 +98,8 @@ export function RoundBadge({ text, href, color = '#e1f2ff', className = '', 'ari
   // A screen reader hears the words on the ring first, exactly as they are shown, and then what the badge does.
   const words = text.replace(/[\s–-]+$/, '')
   return (
-    <a href={href} className={`block size-[128px] ${className}`} aria-label={`${words}: ${action}`} {...rest}>
+    <a href={href} className={`block size-[128px] ${className}`} {...rest}>
+      <span className="sr-only">{words}: {action}</span>
       <span className="relative block size-full rounded-full border-[1.5px] border-ink" style={{ background: color }}>
         {/* The ring of text is its own layer, so turning it costs nothing while scrolling. */}
         <svg viewBox="0 0 128 128" className="spin absolute inset-[-1.5px] size-[128px]" aria-hidden="true">

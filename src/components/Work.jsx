@@ -9,13 +9,21 @@ import { Button, Reveal, SectionHead, bg } from './ui.jsx'
 // The cards pile up only where the window is wide and tall enough. The same condition is in index.css (.pile).
 const PILE = '(min-width: 1000px) and (min-height: 552px)'
 
-function Project({ project, index, total, progress }) {
+function Project({ project, index, total, progress, scrolled }) {
   const calm = useReducedMotion()
   const stacked = useMedia(PILE)
-  // Cards stick one after another, 30px lower each time. The ones behind shrink by 5% per card,
-  // so their top edges stay visible like a stack of paper.
+  // Cards stick one after another, 30px lower each time. The frames of the ones behind shrink by 5% per card,
+  // so their top edges stay visible like a stack of paper. The words and the picture keep their size and stay sharp.
   const last = total - 1
-  const scale = useTransform(progress, [Math.min(index / last, 0.999), 1], [1, 1 - 0.05 * (last - index)])
+  const piled = stacked && !calm
+  const from = index / last
+  // When the cards are not piled up (any more, after a tablet is turned) every value goes back to normal by itself.
+  const scale = useTransform(progress, (p) => (piled && p > from ? 1 - 0.05 * (last - index) * (p - from) / (1 - from) : 1))
+  // Once the next card lies on top, only the upper edge of the frame still shows and the rest need not be drawn.
+  // This goes by the page itself and not by the spring: on the way back the card has to be whole in time.
+  const covered = useTransform(scrolled, (p) => piled && index < last && p > Math.min((index + 1) / last + 0.05, 0.995))
+  const edgeOnly = useTransform(covered, (c) => (c ? 'inset(-3px -3px calc(100% - 90px))' : 'none'))
+  const hidden = useTransform(covered, (c) => (c ? 'inset(0 0 100%)' : 'none'))
   // The next card slides over this one. When a link in here gets keyboard focus, go to where
   // this card lies on top of the pile, so the focus ring is not hidden under the next card or the menu.
   const showOnFocus = (e) => {
@@ -41,7 +49,9 @@ function Project({ project, index, total, progress }) {
   }
   return (
     <div style={{ top: 130 + index * 30 }} onFocus={showOnFocus}>
-      <motion.article style={stacked && !calm ? { scale, willChange: 'transform' } : undefined} className="card rim grid items-center gap-8 bg-white p-5 min-[640px]:p-8 min-[1000px]:h-(--card-h) min-[1000px]:grid-cols-[1fr_var(--shot-w)] min-[1000px]:gap-10 min-[1000px]:p-(--card-pad) min-[1000px]:max-[1240px]:grid-cols-2">
+      <article className="relative">
+        <motion.div aria-hidden="true" style={{ scale, clipPath: edgeOnly, willChange: piled ? 'transform' : 'auto' }} className="card rim steady absolute inset-0 bg-white" />
+        <motion.div style={{ clipPath: hidden }} className="card relative grid items-center gap-8 border-transparent! forced-colors:border-[Canvas]! p-5 min-[640px]:p-8 min-[1000px]:h-(--card-h) min-[1000px]:grid-cols-[1fr_var(--shot-w)] min-[1000px]:gap-10 min-[1000px]:p-(--card-pad) min-[1000px]:max-[1240px]:grid-cols-2">
         <div className="order-2 px-1 pb-2 min-[1000px]:order-1">
           <h3 className="text-[32px] font-medium leading-tight tracking-[-0.04em] sm:text-[38px]">{project.title}</h3>
           <p lang="en" className="mt-2 text-[15px] uppercase">{project.tags}</p>
@@ -59,7 +69,8 @@ function Project({ project, index, total, progress }) {
             </p>
           )}
         </div>
-      </motion.article>
+        </motion.div>
+      </article>
     </div>
   )
 }
@@ -83,7 +94,7 @@ export default function Work() {
     <section id="projeler" className="wrap scroll-mt-28! pt-28 pb-28 lg:pt-36">
       <SectionHead title={work.title} text={work.intro} />
       <div ref={ref} className="pile mt-16 grid gap-6">
-        {work.projects.map((p, i) => <Project key={p.title} project={p} index={i} total={work.projects.length} progress={progress} />)}
+        {work.projects.map((p, i) => <Project key={p.title} project={p} index={i} total={work.projects.length} progress={progress} scrolled={scrollYProgress} />)}
       </div>
       <Reveal className="mt-16 flex flex-col items-center gap-5 text-center">
         <p className="lead">{work.more}</p>
