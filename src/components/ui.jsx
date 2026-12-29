@@ -62,9 +62,10 @@ export function RollText({ children }) {
 
 export const external = (href) => (/^https?:/.test(href) ? { target: '_blank', rel: 'noreferrer' } : {})
 
-export function Button({ href, children }) {
+export function Button({ href, label, icon, children }) {
   return (
-    <a className="btn" href={href} {...external(href)}>
+    <a className="btn gap-2.5" href={href} aria-label={label} {...external(href)}>
+      {icon}
       <RollText>{children}</RollText>
     </a>
   )

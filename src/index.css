@@ -35,20 +35,79 @@ main:focus { outline: none; }
    On wide screens the name and the icons still line up with the edges of the page. */
 .menu-bar { width: min(1240px, 100% - 20px); margin-inline: auto; }
 .card { border: 1.5px solid var(--color-ink); border-radius: 20px; }
-/* The project cards (Work.jsx). On a wide screen they stick below the menu one after another, 30px apart.
-   A card is 550px tall. In a short window it gets shorter, just enough for the button of the third card,
-   which sticks 190px down and has its button 148px below its middle, to stay 16px clear of the bottom edge.
-   The text keeps its size; the padding and the picture give way. Under 552px nothing more can give,
-   so there the cards simply follow each other, as they do on tablets. */
-.pile { --card-h: 550px; --card-pad: 58px; --shot-w: 600px; }
+
+/* A pile of cards (Work.jsx, Process.jsx). Each card sticks a little lower than the one before, and its frame shrinks
+   while the next ones slide over it. CSS ties all of this to scrolling, so no JavaScript runs while the page moves. */
+.pile {
+  --base: 100px; /* where the first card stops, from the top of the screen */
+  --peek: 10px; /* how much lower every next card stops */
+  --gap: 22px; /* space between two cards */
+  --shrink: .04; /* how much a frame shrinks for every card on top of it */
+  --h: 9999px; /* height of one card, measured in usePile.js. Until then: too tall to stick */
+  row-gap: var(--gap);
+}
+.pile-frame { transform-origin: top; }
+@media screen and (min-height: 500px) {
+  .pile > * {
+    /* On short screens a card stops higher up, so its buttons come into view before the next card covers them. */
+    --stop: min(var(--base) + var(--i) * var(--peek), 100svh - var(--h) - 14px);
+    position: sticky; top: var(--stop);
+  }
+}
+/* Browsers that cannot tie an animation to scrolling yet leave this part out: the cards still pile up, without shrinking. */
+@supports (animation-timeline: view()) {
+  @media screen and (min-height: 500px) and (prefers-reduced-motion: no-preference) {
+    .pile { view-timeline: --pile block; }
+    .pile > :not(:last-child) {
+      /* How far the top of the pile has gone past the top of the screen when ... */
+      --step: calc(var(--h) + var(--gap));
+      --from: calc(var(--i) * var(--step) - var(--stop)); /* this card stops */
+      --over: calc(var(--from) + var(--step)); /* the next card lies on top of it */
+      --to: calc(var(--from) + (var(--last) - var(--i)) * var(--step)); /* the last card lies on top */
+    }
+    /* The frame shrinks. Once covered, only its upper edge still shows, so the browser need not draw the rest. */
+    .pile > :not(:last-child) .pile-frame {
+      animation: pile-shrink linear both, pile-trim step-end both; animation-timeline: --pile;
+      animation-duration: auto; /* must stay: for two animations at once the build would write 0s here */
+      animation-range: exit-crossing var(--from) exit-crossing var(--to), exit-crossing var(--over) exit-crossing calc(var(--over) + 2px);
+    }
+    /* The words and the picture keep their size. Once covered they are hidden, before they could stick out. */
+    .pile > :not(:last-child) .pile-words {
+      animation: pile-hide step-end both; animation-timeline: --pile;
+      animation-range: exit-crossing var(--over) exit-crossing calc(var(--over) + 2px);
+    }
+  }
+}
+@keyframes pile-shrink { to { transform: scale(calc(1 - var(--shrink) * (var(--last) - var(--i)))); } }
+@keyframes pile-trim { to { clip-path: inset(-3px -3px calc(100% - 90px)); } }
+@keyframes pile-hide { to { clip-path: inset(0 0 100%); } }
+
+/* The project cards. On a wide screen a card is 550px tall. In a short window it gets shorter, just enough for the button
+   of the third card, which sticks 190px down and has its button 148px below its middle, to stay 16px clear of the bottom
+   edge. The text keeps its size; the padding and the picture give way. */
+.pile-work { --card-h: 550px; --card-pad: 58px; --shot-w: 600px; }
+@media (min-width: 1000px) {
+  .pile-work { --base: 130px; --peek: 30px; --gap: 24px; --shrink: .05; }
+  .pile-work .pile-frame { transform-origin: center; }
+}
 @media (min-width: 1000px) and (min-height: 552px) {
-  .pile {
+  .pile-work {
     --card-h: clamp(396px, 2 * (100vh - 354px), 550px);
     --card-pad: clamp(40px, (var(--card-h) - 316px) / 2, 58px);
     --shot-w: calc((var(--card-h) - 2 * var(--card-pad) - 2px) * 600 / 432);
   }
-  .pile > * { position: sticky; }
 }
+/* The steps. */
+@media (min-width: 1024px) {
+  .pile-steps { --base: 132px; --peek: 17px; --gap: 30px; --shrink: .026; }
+}
+
+/* The arrow on a project's picture shows that it is a link. With a mouse it appears on hover, on phones it is always there. */
+.shot-arrow { transition: opacity .2s, transform .4s cubic-bezier(.3, 1.6, .5, 1); }
+@media (hover: hover) and (min-width: 1000px) {
+  .shot-link:not(:hover, :focus-visible) .shot-arrow { opacity: 0; transform: scale(.4); }
+}
+
 /* The three cards that turn while they spread. Same look, but the line is a second background: Firefox draws a rounded
    border again in every frame of a turn. Printers leave backgrounds out, so on paper it stays a border. */
 @media screen {
@@ -59,9 +118,10 @@ main:focus { outline: none; }
    If the line were the very edge of that picture, it would jump a whole pixel at a time and look broken. */
 @media screen and (forced-colors: none) { .rim { outline: 2px solid transparent; } }
 
-.h1 { font-size: clamp(44px, 7.4vw, 92px); line-height: 1.12; letter-spacing: -0.045em; font-weight: 500; }
-/* Sized so the greeting stays on two lines, on phones too. */
+.h1 { font-size: clamp(36px, 7.4vw, 92px); line-height: 1.12; letter-spacing: -0.045em; font-weight: 500; }
+/* The largest words on the page. Two lines on wide screens, three on phones. */
 .hero-title { font-size: clamp(27px, 8.5vw, 86px); }
+@media (max-width: 639.98px) { .hero-title { font-size: min(11.2vw, 58px); line-height: 1.1; } }
 .h2 { font-size: clamp(34px, 4vw, 52px); line-height: 1.1; letter-spacing: -0.04em; font-weight: 500; text-wrap: balance; }
 .h3 { font-size: 22px; line-height: 1.3; letter-spacing: -0.02em; font-weight: 500; }
 .lead { font-size: clamp(19px, 1.75vw, 24px); line-height: 1.46; font-weight: 300; text-wrap: balance; }
@@ -71,9 +131,11 @@ main:focus { outline: none; }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; height: 53px; padding: 0 24px 3px;
   border: 1.5px solid var(--color-ink); border-radius: 11px; background: #fff; color: var(--color-ink);
-  font-size: 17px; font-weight: 450; box-shadow: inset 0 -5px 0 rgb(29 29 29 / .15); transition: background .3s;
+  font-size: 17px; font-weight: 450; box-shadow: inset 0 -5px 0 rgb(29 29 29 / .15); transition: background .3s, transform .12s, box-shadow .12s;
 }
 .btn:hover, .iconbtn:hover { background: #f7f7f7; }
+/* Pressed like a key, on phones too. */
+.btn:active, .iconbtn:active { transform: translateY(2px); box-shadow: inset 0 -2px 0 rgb(29 29 29 / .15); }
 
 /* First stop of the Tab key: jumps past the menu. Out of sight until it is focused. */
 .skip { position: fixed; top: 20px; left: 20px; z-index: 60; transform: translateY(-100px); }
@@ -85,7 +147,11 @@ main:focus { outline: none; }
 }
 .stack-tile:hover { transform: translateY(-5px) rotate(-2deg); }
 .stack-tile:nth-child(even):hover { transform: translateY(-5px) rotate(2deg); }
+@media (max-width: 374.98px) { .stack-tile { gap: 8px; padding-inline: 10px; font-size: 14.5px; } .stack-tile > svg { width: 28px; } }
+@media (max-width: 309.98px) { .stack-tile { gap: 6px; padding-inline: 7px; font-size: 13px; } .stack-tile > svg { width: 24px; } }
 @media (min-width: 640px) { .stack-tile { flex-direction: column; justify-content: center; text-align: center; min-height: 122px; padding: 16px 8px 20px; font-size: 15.5px; } }
+/* Just after the photo moves beside the text, the four columns are at their narrowest. */
+@media (min-width: 1024px) and (max-width: 1179.98px) { .stack-tile { padding-inline: 3px; font-size: 14px; } }
 
 /* Only the words move on hover: the line slides up and a copy of it follows from below. */
 .roll { position: relative; display: block; overflow: hidden; line-height: 1.3; }
@@ -106,7 +172,7 @@ main:focus { outline: none; }
 
 .iconbtn {
   display: grid; place-items: center; width: 40px; height: 40px; border: 1.5px solid var(--color-ink); border-radius: 11px;
-  background: #fff; box-shadow: inset 0 -4px 0 rgb(29 29 29 / .15); transition: background .3s;
+  background: #fff; box-shadow: inset 0 -4px 0 rgb(29 29 29 / .15); transition: background .3s, transform .12s, box-shadow .12s;
 }
 }
 
@@ -119,36 +185,36 @@ main:focus { outline: none; }
 @keyframes pop-still { from { opacity: .001; } }
 .played .pop { animation: none; }
 
-/* The three cards under the greeting start as one fanned pile (Shortcuts.jsx). Until JavaScript has measured
-   them, these rules hold them in that same pile, so they too show with the page. A card moves over by its own
-   size plus the gap between two cards: upwards on phones, sideways on wider screens. On phones --down is that distance
-   once it is measured, because on very narrow ones the cards are not equally tall. */
-.fanned > * { will-change: transform; }
-.fanned > :nth-child(1) { transform: rotate(-6deg); }
-.fanned > :nth-child(2) { transform: translateY(calc(-1 * var(--down, (100% + 20px)))); }
-.fanned > :nth-child(3) { transform: translateY(calc(-2 * var(--down, (100% + 20px)))) rotate(6deg); }
-@media (min-width: 700px) {
-  .fanned > :nth-child(1) { transform: translateX(calc(100% + 20px)) rotate(-6deg); }
-  .fanned > :nth-child(2) { transform: none; }
-  .fanned > :nth-child(3) { transform: translateX(calc(-100% - 20px)) rotate(6deg); }
-}
-@media (min-width: 1000px) {
-  .fanned > :nth-child(1) { transform: translateX(calc(100% + 40px)) rotate(-6deg); }
-  .fanned > :nth-child(3) { transform: translateX(calc(-100% - 40px)) rotate(6deg); }
-}
+/* The three cards under the greeting (Shortcuts.jsx). They start as one fanned pile, the first card on top. */
+.trio { --gap: 12px; gap: var(--gap); }
+@media (min-width: 700px) { .trio { --gap: 20px; } }
+@media (min-width: 1000px) { .trio { --gap: 40px; } }
 
-/* On phones the browser itself spreads the pile while you scroll, from --from (set in Shortcuts.jsx) on, over 340px.
-   Where that is not possible yet, the cards move once, when the page starts to scroll (.open). */
-@media (max-width: 699.98px) and (prefers-reduced-motion: no-preference) {
+/* Phones: slim rows that wait on the place of the first one and slide down to their own once you see them (.open). */
+@media screen and (max-width: 699.98px) and (prefers-reduced-motion: no-preference) {
+  .trio > * { animation: deal .8s cubic-bezier(.3, 1.3, .5, 1) calc(.55s + var(--i) * .11s) both paused; }
+  .trio > :nth-child(1) { --tilt: -2.5deg; }
+  .trio > :nth-child(2) { --tilt: 5deg; }
+  .trio > :nth-child(3) { --tilt: -7deg; }
+  .trio.open > * { animation-play-state: running; }
+}
+@keyframes deal { from { transform: translateY(calc(var(--i) * (-100% - var(--gap)))) rotate(var(--tilt)); } }
+
+/* Wider screens: they spread sideways while you scroll, from --from on, over --dist (both set in Shortcuts.jsx).
+   Browsers that cannot tie an animation to scrolling yet play it once instead (.open). */
+@media screen and (min-width: 700px) and (prefers-reduced-motion: no-preference) {
+  .trio > * { will-change: transform; }
+  .trio > :first-child { transform: translateX(calc(100% + var(--gap))) rotate(-6deg); }
+  .trio > :last-child { transform: translateX(calc(-100% - var(--gap))) rotate(6deg); }
   @supports (animation-timeline: scroll()) {
-    .unfold > * { animation: unfold linear both; animation-timeline: scroll(root); animation-range: var(--from, 0px) calc(var(--from, 0px) + 340px); }
+    .trio > * { animation: spread linear both; animation-timeline: scroll(root); animation-range: var(--from, 0px) calc(var(--from, 0px) + var(--dist)); }
   }
   @supports not (animation-timeline: scroll()) {
-    .unfold > * { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
-    .unfold.open > :nth-child(n) { transform: none; }
+    .trio > * { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+    .trio.open > :nth-child(n) { transform: none; }
   }
 }
-@keyframes unfold { to { transform: none; } }
+@keyframes spread { to { transform: none; } }
 
 /* A picture gets soft when it turns, and on ordinary screens that shows in the text. So the browser keeps each of these
    cards as a picture of twice its size and shows it at half size: .half shrinks it and the card inside grows back.
@@ -158,21 +224,12 @@ main:focus { outline: none; }
   .half > .card { transform: scale(2); }
 }
 
-/* Firefox draws the lines and the text of a moving card in whole pixels, so they hop while the card glides.
-   With a touch of depth, far too small to see, it moves the finished card as one picture, as other browsers do. */
-@supports (-moz-appearance: none) {
-  article:has(> .steady) { perspective: 1000px; }
-  article > .steady { rotate: x .05deg; }
-}
 /* The three cards at the top turn, and turned text does not hop. It only jumped once, into whole pixels, when a card
    became perfectly straight. So they stop a hair before that: 0.02 degrees, a tenth of a pixel across a whole card. */
 @supports (-moz-appearance: none) {
-  @media (prefers-reduced-motion: no-preference) {
+  @media (min-width: 700px) and (prefers-reduced-motion: no-preference) {
     .trio > :first-child { rotate: -.02deg; }
     .trio > :last-child { rotate: .02deg; }
-  }
-  @media (max-width: 699.98px) and (prefers-reduced-motion: no-preference) {
-    .trio > :nth-child(2) { rotate: .02deg; }
   }
 }
 
@@ -186,7 +243,6 @@ main:focus { outline: none; }
   html { scroll-behavior: auto; }
   .spin, .float { animation: none; }
   .pop { animation-name: pop-still; }
-  .fanned > :nth-child(n) { transform: none; }
-  .roll > span, .stack-tile { transition: none; }
+  .roll > span, .stack-tile, .shot-arrow { transition: none; }
   .tilt:hover > * { transform: none !important; }
 }

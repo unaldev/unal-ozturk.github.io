@@ -12,7 +12,7 @@ const paths = {
 
 export default function StackIcon({ name, size = 34 }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="shrink-0">
       <path d={paths[name]} />
     </svg>
   )

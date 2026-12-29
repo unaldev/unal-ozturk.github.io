@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import cup from '../assets/cup.svg'
 import { hero, site } from '../content.js'
 import { Bang, Rays, Spark, SpeechBubbles, Whoosh } from './Doodles.jsx'
@@ -21,17 +21,26 @@ export default function Hero() {
   return (
     <section id="ana-sayfa" className="relative overflow-x-clip">
       <div className="absolute inset-x-0 top-0 bottom-[171px] border-b-[1.5px] border-ink bg-lilac" />
-      <div className="wrap relative pt-[190px] lg:pt-[272px]">
+      <div className="wrap relative pt-[196px] lg:pt-[272px]">
         <div ref={box} className={played ? 'relative text-center played' : 'relative text-center'}>
-          <h1 className="h1 hero-title">
-            <span className="flex flex-wrap items-center justify-center gap-x-[0.3em]">
+          {/* Two lines on wide screens. On phones the two rows dissolve (max-sm:contents) and the words wrap by themselves
+              into three larger lines, with a break after the photo. */}
+          <h1 className="h1 hero-title max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:justify-center max-sm:gap-x-[0.22em]">
+            <span className="flex flex-wrap items-center justify-center gap-x-[0.3em] max-sm:contents">
               <span {...pop(0.05)} className="pop">{hero.hello}<Bang /></span>
               <img {...pop(0.15)} src={site.heroPhoto} alt={`${site.name} portresi`} width="106" height="106" className="pop size-[1.15em] rounded-full border-[1.5px] border-ink object-cover" />
+              <span aria-hidden="true" className="h-0 w-full sm:hidden" />
               <span {...pop(0.25)} className="pop">{hero.name}</span>
+            </span>{' '}
+            <span className="block max-sm:contents">
+              {hero.role.split(' ').map((word, i) => <Fragment key={word}>{i > 0 && ' '}<span {...pop(0.35)} className="pop inline-block">{word}</span></Fragment>)}
             </span>
-            <span {...pop(0.35)} className="pop block">{hero.role}</span>
           </h1>
-          <p {...pop(0.5)} className="pop lead mx-auto mt-8 max-w-[770px]"><Rich>{hero.intro}</Rich></p>
+          <p {...pop(0.5)} className="pop lead mx-auto mt-6 max-w-[770px] sm:mt-8"><Rich>{hero.intro}</Rich></p>
+
+          {/* Phones and tablets have no room at the sides, so two of the drawings float above the greeting. */}
+          <div {...pop(0.6)} className="pop absolute -top-[58px] left-1 sm:left-6 xl:hidden"><SpeechBubbles size={58} className="float -rotate-6 [animation-delay:-2s]" /></div>
+          <div {...pop(0.7)} className="pop absolute -top-[60px] right-3 sm:right-8 xl:hidden"><img src={cup} alt="" width="34" height="55" className="float [animation-delay:-1s]" /><Spark size={17} className="absolute -left-6 top-2" /></div>
 
           <div {...pop(0.7)} className="pop absolute -left-3 top-5 hidden min-[1400px]:-left-10 xl:block">
             <div className="float relative -rotate-12 rounded-full border-[1.5px] border-ink bg-sky px-5 py-2.5 text-[17px]">
@@ -51,7 +60,7 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="mt-20 min-[1100px]:mt-[150px]"><Shortcuts /></div>
+        <div className="mt-9 min-[700px]:mt-20 min-[1100px]:mt-[150px]"><Shortcuts /></div>
       </div>
     </section>
   )
