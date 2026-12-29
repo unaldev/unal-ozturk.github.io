@@ -1,23 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
-import { animate, useInView, useReducedMotion } from 'motion/react'
+import { animate, motion, useInView, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { numbers, process } from '../content.js'
 import { Icon } from './Doodles.jsx'
-import { usePile } from './usePile.js'
+import { useSmooth } from './smooth.js'
+import { useMedia } from './useMedia.js'
 import { Button, Pill, Reveal, SectionHead, bg, fill, usePillDelay } from './ui.jsx'
 
-function Step({ step, index }) {
+function Step({ step, index, total, progress }) {
+  const calm = useReducedMotion()
+  const stacked = useMedia('(min-width: 1024px)')
+  const piled = stacked && !calm
+  const from = index / total
+  const scale = useTransform(progress, (p) => (piled && p > from ? 1 - 0.026 * (total - 1 - index) * (p - from) / (1 - from) : 1))
   return (
-    <li style={{ '--i': index }}>
-      <article className="relative h-full">
+    <li className="lg:sticky" style={{ top: 132 + index * 17 }}>
+      <article className="relative">
         {/* Only the frame shrinks. The words keep their size and stay sharp. */}
-        <div aria-hidden="true" className={`pile-frame card rim absolute inset-0 ${bg[step.color]}`} />
-        <div className="pile-words card relative h-full border-transparent! p-7 sm:p-10 lg:min-h-[336px] forced-colors:border-[Canvas]!">
-          <div className="flex items-start justify-between">
-            <span className="grid size-[74px] place-items-center rounded-full border-[1.5px] border-ink bg-white"><Icon name={step.icon} /></span>
-            <span className="text-[18px] font-light">(0{index + 1})</span>
-          </div>
-          <h3 className="h3 mt-7 sm:mt-8">{step.title}</h3>
-          <p className="body mt-3">{step.text}</p>
+        <motion.div aria-hidden="true" style={{ scale, willChange: piled ? 'transform' : 'auto' }} className={`card rim steady absolute inset-0 origin-top ${bg[step.color]}`} />
+        <div className="card relative min-h-[336px] border-transparent! p-7 sm:p-10 forced-colors:border-[Canvas]!">
+        <div className="flex items-start justify-between">
+          <span className="grid size-[74px] place-items-center rounded-full border-[1.5px] border-ink bg-white"><Icon name={step.icon} /></span>
+          <span className="text-[18px] font-light">(0{index + 1})</span>
+        </div>
+        <h3 className="h3 mt-8">{step.title}</h3>
+        <p className="body mt-3">{step.text}</p>
         </div>
       </article>
     </li>
@@ -47,8 +53,9 @@ function Count({ to, suffix = '', index }) {
 }
 
 export default function Process() {
-  const ref = usePile()
-  const last = process.steps.length - 1
+  const ref = useRef(null)
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 132px', 'end end'] })
+  const progress = useSmooth(scrollYProgress)
   return (
     <section id="surec" className="border-y-[1.5px] border-ink bg-lilac pt-32 pb-32 lg:pt-40">
       <div className="wrap grid gap-14 lg:grid-cols-[1fr_540px] lg:gap-24">
@@ -59,8 +66,8 @@ export default function Process() {
             <div className="mt-9"><Button href="#iletisim">{process.button}</Button></div>
           </Reveal>
         </div>
-        <ol ref={ref} style={{ '--last': last }} className="pile pile-steps grid auto-rows-fr">
-          {process.steps.map((s, i) => <Step key={s.title} step={s} index={i} />)}
+        <ol ref={ref} className="grid gap-[30px]">
+          {process.steps.map((s, i) => <Step key={s.title} step={s} index={i} total={process.steps.length} progress={progress} />)}
         </ol>
       </div>
       <div className="wrap mt-28">

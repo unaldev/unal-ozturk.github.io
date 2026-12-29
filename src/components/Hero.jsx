@@ -21,7 +21,7 @@ export default function Hero() {
   return (
     <section id="ana-sayfa" className="relative overflow-x-clip">
       <div className="absolute inset-x-0 top-0 bottom-[171px] border-b-[1.5px] border-ink bg-lilac" />
-      <div className="wrap relative pt-[196px] lg:pt-[272px]">
+      <div className="wrap relative pt-[190px] lg:pt-[272px]">
         <div ref={box} className={played ? 'relative text-center played' : 'relative text-center'}>
           {/* Two lines on wide screens. On phones the two rows dissolve (max-sm:contents) and the words wrap by themselves
               into three larger lines, with a break after the photo. */}
@@ -37,10 +37,6 @@ export default function Hero() {
             </span>
           </h1>
           <p {...pop(0.5)} className="pop lead mx-auto mt-6 max-w-[770px] sm:mt-8"><Rich>{hero.intro}</Rich></p>
-
-          {/* Phones and tablets have no room at the sides, so two of the drawings float above the greeting. */}
-          <div {...pop(0.6)} className="pop absolute -top-[58px] left-1 sm:left-6 xl:hidden"><SpeechBubbles size={58} className="float -rotate-6 [animation-delay:-2s]" /></div>
-          <div {...pop(0.7)} className="pop absolute -top-[60px] right-3 sm:right-8 xl:hidden"><img src={cup} alt="" width="34" height="55" className="float [animation-delay:-1s]" /><Spark size={17} className="absolute -left-6 top-2" /></div>
 
           <div {...pop(0.7)} className="pop absolute -left-3 top-5 hidden min-[1400px]:-left-10 xl:block">
             <div className="float relative -rotate-12 rounded-full border-[1.5px] border-ink bg-sky px-5 py-2.5 text-[17px]">

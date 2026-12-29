@@ -1,63 +1,94 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from 'motion/react'
 import { ArrowRight } from 'lucide-react'
 import { shortcuts } from '../content.js'
 import { Icon } from './Doodles.jsx'
 import { bg } from './ui.jsx'
+import { useSmooth } from './smooth.js'
+import { useMedia } from './useMedia.js'
 
-const SCROLL = 196 // px of scrolling from the pile to fully spread, on wide screens
+const TILT = 6 // degrees, while the cards are stacked
+const SCROLL = 196 // px of scrolling from the pile to fully spread, on wide screens. On phones: the height of one card and a gap
 
 /**
- * The three cards start as one fanned pile. On wide screens they spread sideways while you scroll.
- * On phones they are slim rows, and the pile deals itself out once, as soon as you can see it.
- * The movement is in index.css (.trio). JavaScript only says where and when it starts.
+ * The three cards start as one fanned pile and spread out while you scroll.
+ * On wide screens they move sideways, and a soft spring follows the page.
+ * On phones they move up and down, the same way as the page. JavaScript is always a moment behind the finger there,
+ * which makes them shake, so the browser moves them by itself (.unfold in index.css). Browsers that cannot do that yet
+ * play the movement once instead, as soon as you start to scroll.
  */
 export default function Shortcuts() {
   const ref = useRef(null)
   const start = useRef(0)
-  const [open, setOpen] = useState(false)
+  const step = useMotionValue(0) // distance between two neighbouring cards, in px
+  const [ready, setReady] = useState(false) // until the cards are measured, CSS holds them in the pile (.fanned in index.css)
+  const [open, setOpen] = useState(false) // has the pile started to open? Used in index.css, for phones without scroll animations
+  const row = useMedia('(min-width: 700px)')
+  // Turning a phone upright starts with fresh cards. The old ones still carry the places the spring gave them.
+  const [round, setRound] = useState(0)
+  useLayoutEffect(() => () => { if (row) setRound((r) => r + 1) }, [row])
+  const wide = useMedia('(min-width: 1000px)')
+  const calm = useMedia('(prefers-reduced-motion: reduce)')
+  const { scrollY } = useScroll()
+  const gap = wide ? 40 : row ? 20 : 12
+  const distance = useRef(SCROLL)
 
-  // Wide screens: begin as soon as the pile is in view. Right away on tall screens, a little later on short ones.
+  // Begin as soon as the pile is in view: right away on tall screens, a little later on short ones.
   useLayoutEffect(() => {
     const measure = () => {
       const box = ref.current
+      // clientHeight, unlike innerHeight, stays the same when a phone hides its address bar.
       start.current = Math.max(0, box.getBoundingClientRect().top + window.scrollY - document.documentElement.clientHeight * 0.93)
       box.style.setProperty('--from', `${start.current}px`)
+      const down = box.firstElementChild.offsetHeight + gap
+      box.style.setProperty('--down', `${down}px`)
+      distance.current = row ? SCROLL : down
+      step.set(box.firstElementChild.offsetWidth + gap)
+      setOpen(window.scrollY > start.current + 30)
     }
     measure()
+    // Take over from the CSS two frames later, when the measured places have reached the cards, so nothing jumps.
+    let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => setReady(true)) })
     const watch = new ResizeObserver(measure)
     watch.observe(document.body)
     window.addEventListener('resize', measure)
-    return () => { watch.disconnect(); window.removeEventListener('resize', measure) }
-  }, [])
+    return () => { cancelAnimationFrame(frame); watch.disconnect(); window.removeEventListener('resize', measure) }
+  }, [row, gap, step])
 
-  // Phones, and browsers that cannot tie a movement to scrolling yet: play it once.
-  useEffect(() => {
-    const seen = new IntersectionObserver(([box]) => { if (box.isIntersecting) { setOpen(true); seen.disconnect() } }, { threshold: 0.3 })
-    seen.observe(ref.current)
-    return () => seen.disconnect()
-  }, [])
+  useMotionValueEvent(scrollY, 'change', (y) => setOpen(y > start.current + 30))
 
-  // On wide screens the top card of the pile covers the arrows of the other two. When an arrow gets keyboard focus,
+  // 1 = stacked, 0 = fully spread
+  const target = useTransform(scrollY, (y) => 1 - Math.min(1, Math.max(0, (y - start.current) / distance.current)))
+  const moving = useSmooth(target)
+  const still = useMotionValue(0)
+  const pile = calm ? still : moving
+
+  // In the pile the top card covers the arrows of the other two. When an arrow gets keyboard focus,
   // go to where the cards are spread out and that arrow is in the middle of the screen.
   const showOnFocus = (e) => {
-    if (!e.target.matches(':focus-visible') || !window.matchMedia('(min-width: 700px) and (prefers-reduced-motion: no-preference)').matches) return
-    const arrow = e.target.getBoundingClientRect()
-    const middle = arrow.top + arrow.height / 2 + window.scrollY - window.innerHeight / 2
+    if (calm || !e.target.matches(':focus-visible')) return
+    let top = 0
+    for (let el = e.target; el; el = el.offsetParent) top += el.offsetTop
+    const middle = top + e.target.offsetHeight / 2 - window.innerHeight / 2
     // One frame later: Safari brings the arrow into view by itself after this, and that would undo the move.
-    requestAnimationFrame(() => window.scrollTo({ top: Math.max(start.current + SCROLL, middle) }))
+    const spread = Math.max(start.current + distance.current, middle)
+    requestAnimationFrame(() => window.scrollTo({ top: spread }))
   }
 
   return (
-    <div ref={ref} onFocus={showOnFocus} style={{ '--dist': `${SCROLL}px` }} className={`trio mx-auto grid max-w-[1100px] auto-rows-fr min-[700px]:grid-cols-3 ${open ? 'open' : ''}`}>
-      {shortcuts.map((card, i) => <Card key={card.title} card={card} index={i} />)}
+    <div ref={ref} onFocus={showOnFocus} className={`trio mx-auto grid max-w-[1100px] auto-rows-fr gap-3 min-[700px]:grid-cols-3 min-[700px]:gap-5 min-[1000px]:gap-10 ${row && ready ? '' : 'fanned unfold'} ${open ? 'open' : ''}`}>
+      {shortcuts.map((card, i) => <Card key={`${card.title} ${round}`} card={card} index={i} pile={pile} step={step} spring={row && ready} />)}
     </div>
   )
 }
 
 /** A slim row on phones, a tall card on wider screens. */
-function Card({ card, index }) {
+function Card({ card, index, pile, step, spring }) {
+  const side = index - 1 // -1 left, 0 middle, 1 right
+  const x = useTransform([pile, step], ([p, s]) => -side * p * s)
+  const rotate = useTransform(pile, (p) => side * p * TILT)
   return (
-    <div className="flex" style={{ '--i': index, zIndex: shortcuts.length - index }}>
+    <motion.div style={spring ? { x, rotate, willChange: 'transform' } : undefined} className="flex">
       <div className="half flex w-full">
         <div className="card card-turning rim grid w-full grid-cols-[52px_1fr_auto] items-center gap-x-3 bg-white px-3.5 py-3 min-[700px]:flex min-[700px]:min-h-[320px] min-[700px]:flex-col min-[700px]:justify-center min-[700px]:gap-0 min-[700px]:px-5 min-[700px]:py-9 min-[700px]:text-center min-[1000px]:min-h-[340px] min-[1000px]:px-9">
           <span className="max-[700px]:[&>svg]:w-full"><Icon name={card.icon} /></span>
@@ -70,6 +101,6 @@ function Card({ card, index }) {
           </a>
         </div>
       </div>
-    </div>
+    </motion.div>
   )
 }
