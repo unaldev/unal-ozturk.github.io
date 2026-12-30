@@ -24,7 +24,6 @@ export const site = {
 export const nav = [
   { label: 'Ana Sayfa', href: '#ana-sayfa' },
   { label: 'Projeler', href: '#projeler' },
-  { label: 'Süreç', href: '#surec' },
   { label: 'Hakkımda', href: '#hakkimda' },
   { label: 'İletişim', href: '#iletisim' },
 ]
