@@ -18,7 +18,7 @@ npm run dev
 | All text, links, projects, numbers and skills (the site is in Turkish) | `src/content.js` |
 | Email and LinkedIn (their buttons appear once filled in) | `site` at the top of `src/content.js` |
 | Colors and fonts | the `@theme` block in `src/index.css` |
-| Your photos | `src/assets/unal-hero.webp` (small, next to the greeting) and `src/assets/unal.webp` (large, about section), both square |
+| Your photos | `src/assets/unal-hero.jpg` (small, next to the greeting) and `src/assets/unal.webp` (large, about section), both square |
 | Project screenshots | the `.webp` files in `src/assets` |
 | Drawings | `src/components/Doodles.jsx` |
 

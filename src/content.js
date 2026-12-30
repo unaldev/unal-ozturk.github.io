@@ -3,7 +3,7 @@
 //  Change the text here, save, and the page updates.
 //  Wrap words in **double stars** to make them bold.
 // ─────────────────────────────────────────────────────────────
-import heroPhoto from './assets/unal-hero.webp'
+import heroPhoto from './assets/unal-hero.jpg'
 import photo from './assets/unal.webp'
 import myvid from './assets/myvid-ai.webp'
 import flowhub from './assets/flowhub-crm.webp'
