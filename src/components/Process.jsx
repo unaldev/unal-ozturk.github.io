@@ -3,21 +3,26 @@ import { animate, motion, useInView, useReducedMotion, useScroll, useTransform }
 import { numbers, process } from '../content.js'
 import { Icon } from './Doodles.jsx'
 import { useSmooth } from './smooth.js'
+import { useFits } from './useFits.js'
 import { useMedia } from './useMedia.js'
 import { Button, Pill, Reveal, SectionHead, bg, fill, usePillDelay } from './ui.jsx'
 
-function Step({ step, index, total, progress }) {
+// Where the first card sticks, and how much lower each next one does.
+const WIDE = '(min-width: 1024px)'
+const usePlace = () => (useMedia(WIDE) ? { base: 132, peek: 17 } : { base: 104, peek: 12 })
+
+function Step({ step, index, total, progress, stacked }) {
   const calm = useReducedMotion()
-  const stacked = useMedia('(min-width: 1024px)')
+  const { base, peek } = usePlace()
   const piled = stacked && !calm
   const from = index / total
   const scale = useTransform(progress, (p) => (piled && p > from ? 1 - 0.026 * (total - 1 - index) * (p - from) / (1 - from) : 1))
   return (
-    <li className="lg:sticky" style={{ top: 132 + index * 17 }}>
-      <article className="relative">
+    <li style={{ top: base + index * peek }}>
+      <article className="relative h-full">
         {/* Only the frame shrinks. The words keep their size and stay sharp. */}
         <motion.div aria-hidden="true" style={{ scale, willChange: piled ? 'transform' : 'auto' }} className={`card rim steady absolute inset-0 origin-top ${bg[step.color]}`} />
-        <div className="card relative min-h-[336px] border-transparent! p-7 sm:p-10 forced-colors:border-[Canvas]!">
+        <div className="card relative h-full min-h-[336px] border-transparent! p-7 sm:p-10 forced-colors:border-[Canvas]!">
         <div className="flex items-start justify-between">
           <span className="grid size-[74px] place-items-center rounded-full border-[1.5px] border-ink bg-white"><Icon name={step.icon} /></span>
           <span className="text-[18px] font-light">(0{index + 1})</span>
@@ -54,7 +59,11 @@ function Count({ to, suffix = '', index }) {
 
 export default function Process() {
   const ref = useRef(null)
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 132px', 'end end'] })
+  const { base, peek } = usePlace()
+  const wide = useMedia(WIDE)
+  const fits = useFits(ref, base + peek * (process.steps.length - 2)) // the last card but one is the lowest that gets covered
+  const stacked = wide || fits
+  const { scrollYProgress } = useScroll({ target: ref, offset: [`start ${base}px`, 'end end'] })
   const progress = useSmooth(scrollYProgress)
   return (
     <section id="surec" className="border-y-[1.5px] border-ink bg-lilac pt-32 pb-32 lg:pt-40">
@@ -66,8 +75,8 @@ export default function Process() {
             <div className="mt-9"><Button href="#iletisim">{process.button}</Button></div>
           </Reveal>
         </div>
-        <ol ref={ref} className="grid gap-[30px]">
-          {process.steps.map((s, i) => <Step key={s.title} step={s} index={i} total={process.steps.length} progress={progress} />)}
+        <ol ref={ref} className={`grid gap-[30px] max-lg:auto-rows-fr ${stacked ? 'piled' : ''}`}>
+          {process.steps.map((s, i) => <Step key={s.title} step={s} index={i} total={process.steps.length} progress={progress} stacked={stacked} />)}
         </ol>
       </div>
       <div className="wrap mt-28">

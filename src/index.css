@@ -35,11 +35,11 @@ main:focus { outline: none; }
    On wide screens the name and the icons still line up with the edges of the page. */
 .menu-bar { width: min(1240px, 100% - 20px); margin-inline: auto; }
 .card { border: 1.5px solid var(--color-ink); border-radius: 20px; }
-/* The project cards (Work.jsx). On a wide screen they stick below the menu one after another, 30px apart.
-   A card is 550px tall. In a short window it gets shorter, just enough for the button of the third card,
+/* The project cards (Work.jsx). They stick below the menu one after another, 30px apart on a wide screen.
+   There a card is 550px tall. In a short window it gets shorter, just enough for the button of the third card,
    which sticks 190px down and has its button 148px below its middle, to stay 16px clear of the bottom edge.
    The text keeps its size; the padding and the picture give way. Under 552px nothing more can give,
-   so there the cards simply follow each other, as they do on tablets. */
+   so there the cards simply follow each other. */
 .pile { --card-h: 550px; --card-pad: 58px; --shot-w: 600px; }
 @media (min-width: 1000px) and (min-height: 552px) {
   .pile {
@@ -47,8 +47,9 @@ main:focus { outline: none; }
     --card-pad: clamp(40px, (var(--card-h) - 316px) / 2, 58px);
     --shot-w: calc((var(--card-h) - 2 * var(--card-pad) - 2px) * 600 / 432);
   }
-  .pile > * { position: sticky; }
 }
+/* The cards of a pile stick one after another. Work.jsx and Process.jsx say when. */
+.piled > * { position: sticky; }
 /* The arrow on a project's picture shows that it is a link. With a mouse it appears on hover, on phones it is always there. */
 .shot-arrow { transition: opacity .2s, transform .4s cubic-bezier(.3, 1.6, .5, 1); }
 @media (hover: hover) and (min-width: 1000px) {
@@ -148,18 +149,21 @@ main:focus { outline: none; }
   .fanned > :nth-child(3) { transform: translateX(calc(-100% - 40px)) rotate(6deg); }
 }
 
-/* On phones the browser itself spreads the pile while you scroll, from --from (set in Shortcuts.jsx) on, over the height of one card.
-   Where that is not possible yet, the cards move once, when the page starts to scroll (.open). */
+/* On phones the browser itself opens the pile, once the page has moved a little (.open, set in Shortcuts.jsx).
+   The curve and the time are those of the spring that moves the cards on wide screens (smooth.js). */
 @media (max-width: 699.98px) and (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: scroll()) {
-    .unfold > * { animation: unfold linear both; animation-timeline: scroll(root); animation-range: var(--from, 0px) calc(var(--from, 0px) + var(--down, 340px)); }
-  }
-  @supports not (animation-timeline: scroll()) {
-    .unfold > * { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
-    .unfold.open > :nth-child(n) { transform: none; }
-  }
+  .unfold > * { transition: transform 1s cubic-bezier(.25, .25, .15, 1); }
+  .unfold.open > :nth-child(n) { transform: none; }
 }
-@keyframes unfold { to { transform: none; } }
+
+/* On phones and tablets the project cards stick 12px apart. A card has to fit between the menu and the bottom edge, or the next card
+   would cover its buttons before you ever see them. So it takes the room there is, and again the picture gives way. */
+@media (max-width: 999.98px) and (min-height: 560px) {
+  .pile { grid-auto-rows: 1fr; }
+  .pile-card { display: flex; flex-direction: column; align-items: stretch; height: 100%; min-height: min(100svh - 142px, 72vw + 320px); }
+  .pile-shot { flex: 1 1 110px; }
+  .pile-shot > a { aspect-ratio: auto; height: 100%; }
+}
 
 /* A picture gets soft when it turns, and on ordinary screens that shows in the text. So the browser keeps each of these
    cards as a picture of twice its size and shows it at half size: .half shrinks it and the card inside grows back.

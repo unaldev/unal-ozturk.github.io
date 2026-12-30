@@ -8,21 +8,22 @@ import { useSmooth } from './smooth.js'
 import { useMedia } from './useMedia.js'
 
 const TILT = 6 // degrees, while the cards are stacked
-const SCROLL = 196 // px of scrolling from the pile to fully spread, on wide screens. On phones: the height of one card and a gap
+const SCROLL = 196 // px of scrolling from the pile to fully spread, on wide screens
+const START = 30 // px of scrolling before the pile opens, on phones
 
 /**
- * The three cards start as one fanned pile and spread out while you scroll.
+ * The three cards start as one fanned pile and spread out when you scroll.
  * On wide screens they move sideways, and a soft spring follows the page.
  * On phones they move up and down, the same way as the page. JavaScript is always a moment behind the finger there,
- * which makes them shake, so the browser moves them by itself (.unfold in index.css). Browsers that cannot do that yet
- * play the movement once instead, as soon as you start to scroll.
+ * which makes them shake. So it only says when to open (.open), and the browser plays the movement by itself
+ * (.unfold in index.css), at the pace of the spring however fast you swipe.
  */
 export default function Shortcuts() {
   const ref = useRef(null)
   const start = useRef(0)
   const step = useMotionValue(0) // distance between two neighbouring cards, in px
   const [ready, setReady] = useState(false) // until the cards are measured, CSS holds them in the pile (.fanned in index.css)
-  const [open, setOpen] = useState(false) // has the pile started to open? Used in index.css, for phones without scroll animations
+  const [open, setOpen] = useState(false) // on phones: is the pile open?
   const row = useMedia('(min-width: 700px)')
   // Turning a phone upright starts with fresh cards. The old ones still carry the places the spring gave them.
   const [round, setRound] = useState(0)
@@ -31,7 +32,6 @@ export default function Shortcuts() {
   const calm = useMedia('(prefers-reduced-motion: reduce)')
   const { scrollY } = useScroll()
   const gap = wide ? 40 : row ? 20 : 12
-  const distance = useRef(SCROLL)
 
   // Begin as soon as the pile is in view: right away on tall screens, a little later on short ones.
   useLayoutEffect(() => {
@@ -39,12 +39,9 @@ export default function Shortcuts() {
       const box = ref.current
       // clientHeight, unlike innerHeight, stays the same when a phone hides its address bar.
       start.current = Math.max(0, box.getBoundingClientRect().top + window.scrollY - document.documentElement.clientHeight * 0.93)
-      box.style.setProperty('--from', `${start.current}px`)
-      const down = box.firstElementChild.offsetHeight + gap
-      box.style.setProperty('--down', `${down}px`)
-      distance.current = row ? SCROLL : down
+      box.style.setProperty('--down', `${box.firstElementChild.offsetHeight + gap}px`)
       step.set(box.firstElementChild.offsetWidth + gap)
-      setOpen(window.scrollY > start.current + 30)
+      setOpen(window.scrollY > start.current + START)
     }
     measure()
     // Take over from the CSS two frames later, when the measured places have reached the cards, so nothing jumps.
@@ -55,10 +52,10 @@ export default function Shortcuts() {
     return () => { cancelAnimationFrame(frame); watch.disconnect(); window.removeEventListener('resize', measure) }
   }, [row, gap, step])
 
-  useMotionValueEvent(scrollY, 'change', (y) => setOpen(y > start.current + 30))
+  useMotionValueEvent(scrollY, 'change', (y) => setOpen(y > start.current + START))
 
   // 1 = stacked, 0 = fully spread
-  const target = useTransform(scrollY, (y) => 1 - Math.min(1, Math.max(0, (y - start.current) / distance.current)))
+  const target = useTransform(scrollY, (y) => 1 - Math.min(1, Math.max(0, (y - start.current) / SCROLL)))
   const moving = useSmooth(target)
   const still = useMotionValue(0)
   const pile = calm ? still : moving
@@ -71,7 +68,7 @@ export default function Shortcuts() {
     for (let el = e.target; el; el = el.offsetParent) top += el.offsetTop
     const middle = top + e.target.offsetHeight / 2 - window.innerHeight / 2
     // One frame later: Safari brings the arrow into view by itself after this, and that would undo the move.
-    const spread = Math.max(start.current + distance.current, middle)
+    const spread = Math.max(start.current + SCROLL, middle)
     requestAnimationFrame(() => window.scrollTo({ top: spread }))
   }
 
